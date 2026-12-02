@@ -20,13 +20,15 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
-.top{background:var(--green);color:#fff;padding:18px max(4vw,16px) 20px}
+.top{background:var(--green);color:#fff;padding:14px max(4vw,16px)}
 .wrap{max-width:1100px;margin:0 auto}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
 h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;letter-spacing:-.01em}
 .meta{font-size:15px;opacity:.9}
 .chip{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.3);vertical-align:-1px;margin-right:4px}
-.top table.rt{margin-top:12px;max-width:760px;background:rgba(255,255,255,.08);box-shadow:none;color:#fff}
+.resbox{background:var(--green);color:#fff;border-radius:12px;padding:14px clamp(12px,2.5vw,20px) 16px;margin-top:18px}
+.resbox h2{margin:0 0 4px;color:#fff}
+.resbox table.rt{margin-top:8px;background:rgba(255,255,255,.08);box-shadow:none;color:#fff}
 .rt th{background:transparent;color:rgba(255,255,255,.8);font:500 14px Barlow,sans-serif;border-bottom:1px solid rgba(255,255,255,.2);padding:6px}
 .rt td{border-bottom:1px solid rgba(255,255,255,.14);font:600 clamp(20px,5.5vw,26px)/1.05 "Barlow Condensed",sans-serif;padding:7px 6px;text-align:right}
 .rt td:first-child,.rt th:first-child{text-align:left;font:500 15px/1.2 Barlow,sans-serif;white-space:normal}
@@ -145,11 +147,6 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 <body>
 <header class="top"><div class="wrap">
   <div class="head"><h1>Ma carte de score</h1><div class="meta" id="meta"></div><button type="button" id="openP">Voir la carte</button></div>
-  <table class="rt" aria-label="Résultats">
-    <thead><tr><th></th><th>Aller</th><th>Retour</th><th>Total</th></tr></thead>
-    <tbody id="rt"></tbody>
-  </table>
-  <p class="rnote" id="rnote"></p>
 </div></header>
 
 <section class="setup"><div class="wrap">
@@ -182,6 +179,15 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
     <button id="undo">Annuler la dernière saisie</button>
     <button id="reset">Nouvelle partie</button>
   </div>
+
+  <section class="resbox" aria-labelledby="resT">
+    <h2 id="resT">Résultats</h2>
+    <table class="rt">
+      <thead><tr><th></th><th>Aller</th><th>Retour</th><th>Total</th></tr></thead>
+      <tbody id="rt"></tbody>
+    </table>
+    <p class="rnote" id="rnote"></p>
+  </section>
 
   <details id="ed"><summary>Gérer les parcours (modifier, ajouter, exporter)</summary><div class="ed" id="edBody"></div></details>
 </div></main>
