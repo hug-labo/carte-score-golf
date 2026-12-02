@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carte de score dictée</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&family=Open+Sans:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, calm and precise like a club scorecard
    IDEA the printed card from the club: condensed figures, ruled rows, tee colours
@@ -26,12 +26,17 @@ h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
 h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;letter-spacing:-.01em}
 .meta{font-size:15px;opacity:.9}
 .chip{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.3);vertical-align:-1px;margin-right:4px}
-.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.res div{background:rgba(255,255,255,.1);border-radius:10px;padding:8px 12px}
-.res b{display:block;font:700 clamp(34px,9vw,52px)/1 "Barlow Condensed",sans-serif}
-.res b.st{color:var(--flag)}
-.res span{font-size:14px;opacity:.9;white-space:nowrap}
-.res small{display:block;font-size:13px;opacity:.85}
+.top table.rt{margin-top:12px;max-width:760px;background:rgba(255,255,255,.08);box-shadow:none;color:#fff}
+.rt th{background:transparent;color:rgba(255,255,255,.8);font:500 14px Barlow,sans-serif;border-bottom:1px solid rgba(255,255,255,.2);padding:6px}
+.rt td{border-bottom:1px solid rgba(255,255,255,.14);font:600 clamp(20px,5.5vw,26px)/1.05 "Barlow Condensed",sans-serif;padding:7px 6px;text-align:right}
+.rt td:first-child,.rt th:first-child{text-align:left;font:500 15px/1.2 Barlow,sans-serif;white-space:normal}
+.rt th:not(:first-child){text-align:right}
+.rt td.t{font-size:clamp(28px,8vw,40px);font-weight:700}
+.rt tr.sf td.t{color:var(--flag)}
+.rt tr.gap td{border-top:2px solid rgba(255,255,255,.35)}
+.rt td small{display:block;font:400 12px Barlow,sans-serif;opacity:.8;margin-top:2px}
+.rt tbody tr:last-child td{border-bottom:0}
+.rnote{margin:6px 0 0;font-size:13px;opacity:.85}
 .dict{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(4vw,16px)}
 .row{display:flex;gap:8px;align-items:center}
 #say{flex:1;font:600 22px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;padding:10px 12px;height:48px;border:2px solid var(--green2);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -96,6 +101,37 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 .pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .pad button{font:700 22px "Barlow Condensed",sans-serif;min-height:52px}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
+.pp{position:fixed;inset:0;z-index:30;background:#d8dcd6;overflow:auto;display:none;color:#1b1b1b;color-scheme:light}
+.pp.open{display:block}
+.pbar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px max(3vw,12px);background:#2b2b2b;color:#fff}
+.pbar b{font:600 16px Barlow,sans-serif}
+.pbar button{background:#fff;color:#1b1b1b;border-color:#fff}
+.sheet{background:#fbfcfe;margin:12px auto 24px;max-width:1180px;width:calc(100% - 16px);padding:clamp(10px,2.5vw,24px);box-shadow:0 2px 10px rgba(0,0,0,.25);font-family:"Open Sans",Barlow,sans-serif}
+.sheet h3{margin:0;text-align:center;font:600 clamp(17px,3.2vw,26px)/1.2 "Open Sans",sans-serif;letter-spacing:.01em}
+.sheet .sub{text-align:center;font-size:clamp(13px,2.2vw,18px);margin:4px 0 10px}
+.sheet .who{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:clamp(13px,2vw,16px);border-top:1.5px solid #333;padding-top:8px;margin-bottom:10px}
+.sheet .who b{font-weight:600}
+.halves{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:900px){.halves{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:6px}}
+.sheet table{background:#fff;border-radius:0;box-shadow:none;table-layout:fixed;border:1.5px solid #333;color:#1b1b1b}
+.sheet th,.sheet td{border:1px solid #444;padding:4px 1px;text-align:center;font:400 clamp(12px,1.9vw,15px)/1.2 "Open Sans",sans-serif;background:#fff;color:#1b1b1b}
+.sheet th{font-weight:600;font-size:clamp(13px,2.1vw,17px);background:#fff}
+.sheet td.lb,.sheet th.lb{width:clamp(48px,11vw,84px);text-align:left;padding-left:4px;font-size:12px;white-space:normal;overflow:hidden}
+.sheet td.tt{color:#555;font-size:clamp(10px,1.5vw,14px)}
+.sheet th.sm{width:clamp(36px,5.4vw,62px);font-size:clamp(11px,1.6vw,15px)}
+.sheet td.tot,.sheet td.gr{letter-spacing:-.02em}
+.sheet tr.dist td{background:#e9ebee}
+.sheet tr.scr td{height:clamp(44px,7vw,58px);position:relative;font:600 clamp(26px,4.6vw,38px)/1 Caveat,cursive;color:#3a3a3a}
+.sheet tr.scr td.lb{font:600 12px "Open Sans",sans-serif;color:#1b1b1b}
+.sheet tr.scr sup{position:absolute;top:3px;right:3px;font:400 11px "Open Sans",sans-serif;color:#333}
+.sheet tr.scr td.tot{font:600 clamp(16px,2.6vw,22px) "Open Sans",sans-serif;background:#eef0f2}
+.sheet td.gr{background:#eef0f2}
+.sheet tr.pt td{color:#1d5c38;font-weight:600}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.2em,1fr));gap:8px;margin-top:12px}
+.boxes div{border:1.5px solid #333;padding:6px 8px;text-align:center}
+.boxes span{display:block;font:600 12px "Open Sans",sans-serif}
+.boxes b{font:600 clamp(26px,5vw,36px)/1.1 Caveat,cursive;color:#3a3a3a}
+.sheet .foot{font-size:12px;color:#555;margin-top:10px}
 .setup{padding:12px max(4vw,16px) 0}
 .setup details{margin-top:0}
 .setup .set{box-shadow:none;border-radius:0 0 12px 12px;padding-top:4px}
@@ -108,12 +144,12 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="head"><h1>Ma carte de score</h1><div class="meta" id="meta"></div></div>
-  <div class="res">
-    <div><span>Brut</span><b class="num" id="rBrut">–</b><small id="rBrutP"></small></div>
-    <div><span>Net</span><b class="num" id="rNet">–</b><small id="rNetP"></small></div>
-    <div><span>Stableford</span><b class="num st" id="rSt">–</b><small id="rStP"></small></div>
-  </div>
+  <div class="head"><h1>Ma carte de score</h1><div class="meta" id="meta"></div><button type="button" id="openP">Voir la carte</button></div>
+  <table class="rt" aria-label="Résultats">
+    <thead><tr><th></th><th>Aller</th><th>Retour</th><th>Total</th></tr></thead>
+    <tbody id="rt"></tbody>
+  </table>
+  <p class="rnote" id="rnote"></p>
 </div></header>
 
 <section class="setup"><div class="wrap">
@@ -142,12 +178,18 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
   <div class="card" id="card"></div>
   <p class="note" id="sample"></p>
   <div class="acts">
+    <button id="openP2" class="go">Voir la carte</button>
     <button id="undo">Annuler la dernière saisie</button>
     <button id="reset">Nouvelle partie</button>
   </div>
 
   <details id="ed"><summary>Gérer les parcours (modifier, ajouter, exporter)</summary><div class="ed" id="edBody"></div></details>
 </div></main>
+
+<div class="pp" id="pp" role="dialog" aria-modal="true" aria-label="Carte de score">
+  <div class="pbar"><b>Carte de score</b><button type="button" id="closeP">Fermer</button></div>
+  <div class="sheet" id="sheet"></div>
+</div>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box">
   <h3 id="dlgT">Trou</h3>
@@ -249,15 +291,21 @@ function render(flash){
     for(let i=a;i<b;i++)h+=row(i);
     return h+'<tr class="tot"><td class="h">'+lab+'</td><td>'+p+'</td><td></td><td></td><td>'+(k?s:'–')+'</td><td>'+(k?q:'–')+'</td></tr></tbody></table>'};
   $('#card').innerHTML=n>9?part(0,9,'Aller')+part(9,n,'Retour'):part(0,n,'Total');
-  $('#rBrut').textContent=pl?brut:'–';
-  $('#rBrutP').textContent=pl?rel(brut-parP)+(pl<n?' · '+pl+' trous':''):'';
-  $('#rNet').textContent=pl?brut-cr:'–';
-  $('#rNetP').textContent=pl?rel(brut-cr-parP)+' · HCP '+P:'HCP '+P;
-  $('#rSt').textContent=pl?st:'–';
-  $('#rStP').textContent=pl?'pts'+(pl<n?' · '+(st-2*pl>=0?'+':'−')+Math.abs(st-2*pl)+' / 2 par trou':''):'';
+  const seg=(a,b)=>{const o={k:0,b:0,n:0,par:0,sb:0,sn:0};for(let i=a;i<b;i++){const v=S.scores[i];if(v==null)continue;const r=recv(c.si[i],P,n);o.k++;o.b+=v;o.n+=v-r;o.par+=c.par[i];o.sb+=Math.max(0,2+c.par[i]-v);o.sn+=Math.max(0,2+c.par[i]+r-v)}return o};
+  const half=n>9?Math.ceil(n/2):n;
+  const segs=n>9?[seg(0,half),seg(half,n),seg(0,n)]:[null,null,seg(0,n)];
+  const cell=(o,f,ex,t)=>'<td'+(t?' class="t"':'')+'>'+(o&&o.k?f(o)+(ex?'<small>'+ex(o)+'</small>':''):'–')+'</td>';
+  const line=(lab,f,ex,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+lab+'</td>'+segs.map((o,j)=>cell(o,f,ex,j===2)).join('')+'</tr>';
+  $('#rt').innerHTML=
+    line('Stroke play brut',o=>o.b,o=>rel(o.b-o.par))+
+    line('Stroke play net',o=>o.n,o=>rel(o.n-o.par))+
+    line('Stableford brut',o=>o.sb,o=>'pts','sf gap')+
+    line('Stableford net',o=>o.sn,o=>'pts','sf');
+  $('#rnote').textContent='Handicap de jeu '+P+(pl&&pl<n?' · '+pl+' trous joués sur '+n:'')+' · Stableford : 2 pts au par, net avec tes coups reçus.';
   $('#meta').innerHTML=esc(c.name)+' · <span class="chip" style="background:'+esc(t.c||'#ccc')+'"></span>'+esc(t.n)+' · index '+esc(fmt(+S.index||0));
   $('#sample').textContent=isSample?'Partie d’exemple : touche « Nouvelle partie » pour commencer la tienne.':'';
   renderSet();save();
+  if($('#pp').classList.contains('open'))renderPaper();
 }
 function renderSet(){
   const c=C(),h=hcp();
@@ -289,6 +337,39 @@ function apply(txt){
   $('#say').value='';
 }
 function doUndo(){if(!hist.length){fb('Rien à annuler.',true);return}S.scores=hist.pop();fb('Dernière saisie annulée.');render()}
+
+// paper card view
+function renderPaper(){
+  const c=C(),t=T(),n=c.par.length,h=hcp(),P=h.v,half=n>9?Math.ceil(n/2):n;
+  const sum=(a,b,f)=>{let s=0,k=0;for(let i=a;i<b;i++){const v=f(i);if(v!=null){s+=v;k++}}return k?s:''};
+  const sc=i=>S.scores[i];
+  const pts=i=>sc(i)==null?null:Math.max(0,2+c.par[i]+recv(c.si[i],P,n)-sc(i));
+  const dist=i=>t.d&&t.d[i]?t.d[i]:null;
+  const block=(a,b,lab,withTot)=>{
+    const idx=Array.from({length:b-a},(_,k)=>a+k);
+    const tdT=(v,cl)=>'<td class="'+(cl||'tt')+'">'+v+'</td>';
+    let r='<table><thead><tr><th class="lb">Trou</th>'+idx.map(i=>'<th>'+(i+1)+'</th>').join('')+'<th class="sm">'+lab+'</th>'+(withTot?'<th class="sm">Total</th>':'')+'</tr></thead><tbody>';
+    r+='<tr class="dist"><td class="lb">'+esc(t.n)+'</td>'+idx.map(i=>'<td>'+esc(dist(i)??'')+'</td>').join('')+tdT(sum(a,b,dist))+(withTot?tdT(sum(0,n,dist)):'')+'</tr>';
+    r+='<tr><td class="lb">Hcp</td>'+idx.map(i=>'<td>'+c.si[i]+'</td>').join('')+'<td></td>'+(withTot?'<td></td>':'')+'</tr>';
+    r+='<tr><td class="lb">Par</td>'+idx.map(i=>'<td>'+c.par[i]+'</td>').join('')+tdT(sum(a,b,i=>c.par[i]))+(withTot?tdT(sum(0,n,i=>c.par[i])):'')+'</tr>';
+    r+='<tr class="scr"><td class="lb">Score</td>'+idx.map(i=>{const g=recv(c.si[i],P,n);return '<td>'+(g>0?'<sup>'+g+'</sup>':g<0?'<sup>−'+(-g)+'</sup>':'')+(sc(i)??'')+'</td>'}).join('')+'<td class="tot">'+sum(a,b,sc)+'</td>'+(withTot?'<td class="tot">'+sum(0,n,sc)+'</td>':'')+'</tr>';
+    r+='<tr class="pt"><td class="lb">Points</td>'+idx.map(i=>'<td>'+(pts(i)??'')+'</td>').join('')+'<td class="gr">'+sum(a,b,pts)+'</td>'+(withTot?'<td class="gr">'+sum(0,n,pts)+'</td>':'')+'</tr>';
+    return r+'</tbody></table>';
+  };
+  const g=sum(0,n,sc),played=S.scores.filter(v=>v!=null).length;
+  const netT=played?g-sum(0,n,i=>sc(i)==null?null:recv(c.si[i],P,n)):'';
+  const sb=sum(0,n,i=>sc(i)==null?null:Math.max(0,2+c.par[i]-sc(i))),sn=sum(0,n,pts);
+  const d=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  $('#sheet').innerHTML='<h3>CARTE DE SCORE</h3><div class="sub">'+esc(c.name)+' · '+esc(d)+'</div>'+
+    '<div class="who"><span><b>Joueur</b></span><span>Index : '+esc(fmt(+S.index||0))+'</span><span>Repères '+esc(t.n)+(S.sex==='D'?' (dames)':'')+'</span><span>SSS : '+esc(String(h.ss).replace('.',','))+'</span><span>Slope : '+esc(h.sl)+'</span><span><b>Hcp de jeu : '+P+'</b></span></div>'+
+    '<div class="halves"><div class="scroll">'+(n>9?block(0,half,'Aller',false):block(0,n,'Total',false))+'</div>'+(n>9?'<div class="scroll">'+block(half,n,'Retour',true)+'</div>':'')+'</div>'+
+    '<div class="boxes"><div><span>BRUT</span><b>'+(g===''?'–':g)+'</b></div><div><span>HCP</span><b>'+P+'</b></div><div><span>NET</span><b>'+(netT===''?'–':netT)+'</b></div><div><span>STABLEFORD BRUT</span><b>'+(sb===''?'–':sb)+'</b></div><div><span>STABLEFORD NET</span><b>'+(sn===''?'–':sn)+'</b></div></div>'+
+    '<p class="foot">Les petits chiffres en haut des cases de score indiquent les coups reçus sur le trou. Carte indicative, non officielle.</p>';
+}
+const openP=()=>{renderPaper();$('#pp').classList.add('open');document.body.style.overflow='hidden';$('#closeP').focus()};
+const closeP=()=>{$('#pp').classList.remove('open');document.body.style.overflow=''};
+$('#openP').onclick=openP;$('#openP2').onclick=openP;$('#closeP').onclick=closeP;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pp').classList.contains('open'))closeP()});
 
 // dialog
 let cur=-1;
