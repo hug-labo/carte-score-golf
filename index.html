@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte de score dictée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and precise like a club scorecard
+   IDEA the printed card from the club: condensed figures, ruled rows, tee colours
+   PICTURE the 18-hole card itself, filling as the player dictates, with the results band above
+   COLOUR fairway green ground for the band, white card, flag yellow accent, tee colours as chips
+   TYPE Barlow Condensed for figures and titles + Barlow for text
+   LAYOUT results band, dictation field, then card (aller | retour side by side from 900px), settings and course editor below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f2,#0c1610);--card:light-dark(#ffffff,#13211a);--ink:light-dark(#122018,#e8efe9);--mute:light-dark(#5b6b61,#9db0a3);--line:light-dark(#d9e1db,#26372d);--green:light-dark(#1d5c38,#1a4a2f);--green2:light-dark(#2f7d4f,#3f9a65);--flag:#f2c230;--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+.top{background:var(--green);color:#fff;padding:18px max(4vw,16px) 20px}
+.wrap{max-width:1100px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;letter-spacing:-.01em}
+.meta{font-size:15px;opacity:.9}
+.chip{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.3);vertical-align:-1px;margin-right:4px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.res div{background:rgba(255,255,255,.1);border-radius:10px;padding:8px 12px}
+.res b{display:block;font:700 clamp(34px,9vw,52px)/1 "Barlow Condensed",sans-serif}
+.res b.st{color:var(--flag)}
+.res span{font-size:14px;opacity:.9;white-space:nowrap}
+.res small{display:block;font-size:13px;opacity:.85}
+.dict{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(4vw,16px)}
+.row{display:flex;gap:8px;align-items:center}
+#say{flex:1;font:600 22px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;padding:10px 12px;height:48px;border:2px solid var(--green2);border-radius:10px;background:var(--bg);color:var(--ink)}
+#say:focus{outline:3px solid var(--flag);outline-offset:1px}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+button.go{background:var(--green2);border-color:var(--green2);color:#fff}
+button:active{transform:translateY(1px)}
+#mic{width:48px;padding:0;display:none}
+#mic svg{width:22px;height:22px;vertical-align:middle}
+#mic.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fb{font-size:15px;margin-top:6px;min-height:22px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.fb.err{color:var(--bad)}
+.fb button{min-height:32px;padding:0 10px;font-size:14px}
+.tip{font-size:13px;color:var(--mute);margin-top:2px}
+main{padding:16px max(4vw,16px) 40px}
+.card{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.card{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+th,td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:500 14px Barlow,sans-serif;color:var(--mute);background:color-mix(in srgb,var(--green2) 8%,var(--card))}
+td{font:500 19px/1.1 "Barlow Condensed",sans-serif}
+td.h{text-align:left;padding-left:12px}
+td.h small{display:block;font:400 13px Barlow,sans-serif;color:var(--mute)}
+tr.next td{background:color-mix(in srgb,var(--flag) 22%,var(--card))}
+tr.tot td{font-weight:700;background:color-mix(in srgb,var(--green2) 10%,var(--card));border-bottom:0}
+.dots{color:var(--green2);letter-spacing:1px}
+.sc{width:44px;height:38px;padding:0;font:700 21px "Barlow Condensed",sans-serif;border-radius:6px;background:transparent;border:1px dashed var(--line)}
+.sc.f{border:1px solid transparent}
+.sc.b1{border:2px solid var(--green2);border-radius:50%}
+.sc.b2{border:2px solid var(--green2);border-radius:50%;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--green2)}
+.sc.k1{border:2px solid var(--ink);border-radius:2px}
+.sc.k2{border:2px solid var(--ink);border-radius:2px;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
+.pts{color:var(--green2);font-weight:700}
+.pts.z{color:var(--bad)}
+h2{font-size:26px;line-height:1.05;margin:28px 0 10px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;background:var(--card);padding:14px;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input,select,textarea{font:16px Barlow,sans-serif;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--flag);outline-offset:1px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1}
+.seg button[aria-pressed=true]{background:var(--green2);border-color:var(--green2);color:#fff}
+.calc{grid-column:1/-1;font-size:15px;color:var(--mute)}
+.calc b{color:var(--ink);font:700 20px "Barlow Condensed",sans-serif}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+details{background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);margin-top:12px}
+summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px}
+.ed{padding:0 14px 14px}
+.scroll{overflow-x:auto}
+.ed table{box-shadow:none;border-radius:0}
+.ed td{font:16px Barlow,sans-serif;padding:4px}
+.ed input{min-height:38px;padding:4px 6px;text-align:center}
+.ed .tees input.nm{text-align:left;min-width:6em}
+.ed .holes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+.warn{color:var(--bad);font-size:14px;margin-top:8px}
+textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.dlg.open{display:flex}
+.dlg .box{background:var(--card);width:min(480px,100%);border-radius:16px 16px 0 0;padding:16px}
+.dlg h3{margin:0 0 10px;font:700 24px "Barlow Condensed",sans-serif}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pad button{font:700 22px "Barlow Condensed",sans-serif;min-height:52px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+@media(max-width:600px){h1{font-size:28px}th,td{padding:6px 3px}td{font-size:18px}th{font-size:13px}.res div{padding:6px 8px}}
+@media(prefers-reduced-motion:no-preference){tr.flash td{animation:fl .9s ease-out}@keyframes fl{from{background:color-mix(in srgb,var(--flag) 55%,var(--card))}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="head"><h1>Ma carte de score</h1><div class="meta" id="meta"></div></div>
+  <div class="res">
+    <div><span>Brut</span><b class="num" id="rBrut">–</b><small id="rBrutP"></small></div>
+    <div><span>Net</span><b class="num" id="rNet">–</b><small id="rNetP"></small></div>
+    <div><span>Stableford</span><b class="num st" id="rSt">–</b><small id="rStP"></small></div>
+  </div>
+</div></header>
+
+<div class="dict"><div class="wrap">
+  <form class="row" id="f">
+    <input id="say" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="ex. 454" aria-label="Scores dictés">
+    <button type="button" id="mic" aria-label="Dicter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="go" type="submit">Valider</button>
+  </form>
+  <div class="fb" id="fb"></div>
+  <div class="tip" id="tip">Touche le micro du clavier et dis par exemple « quatre cent cinquante-quatre » : 4, 5, 4 vont sur les trous suivants. « Trou 7 : 6 » corrige un trou.</div>
+</div></div>
+
+<main><div class="wrap">
+  <div class="card" id="card"></div>
+  <p class="note" id="sample"></p>
+  <div class="acts">
+    <button id="undo">Annuler la dernière saisie</button>
+    <button id="reset">Nouvelle partie</button>
+  </div>
+
+  <h2>Joueur et parcours</h2>
+  <div class="set">
+    <div><label for="idx">Index</label><input id="idx" type="number" step="0.1" min="-10" max="54" inputmode="decimal"></div>
+    <div><label>Repères</label><div class="seg"><button id="sH" type="button">Hommes</button><button id="sD" type="button">Dames</button></div></div>
+    <div><label for="crs">Parcours</label><select id="crs"></select></div>
+    <div><label for="tee">Départ</label><select id="tee"></select></div>
+    <div class="calc" id="calc"></div>
+  </div>
+
+  <details id="ed"><summary>Gérer les parcours (modifier, ajouter, exporter)</summary><div class="ed" id="edBody"></div></details>
+</div></main>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box">
+  <h3 id="dlgT">Trou</h3>
+  <div class="pad" id="pad"></div>
+  <div class="acts"><button id="dClr">Effacer ce trou</button><button id="dX">Fermer</button></div>
+</div></div>
+
+<script>
+{
+// ---------- PURE ----------
+const UNITS={zero:0,un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,vingt:20,vingts:20,trente:30,quarante:40,cinquante:50,soixante:60};
+function wordsToDigits(txt){
+  const toks=txt.toLowerCase().replace(/[-–]/g,' ').split(/(\s+|[,;.:=])/);
+  let out=[],run=null;
+  const flush=()=>{if(run){out.push(String(run.t+run.c));run=null}};
+  for(let i=0;i<toks.length;i++){
+    const w=toks[i];
+    if(/^\s+$/.test(w)){if(!run)out.push(w);continue}
+    if(w==='et'&&run){continue}
+    if(w in UNITS||w==='cent'||w==='cents'||w==='mille'){
+      run=run||{t:0,c:0};
+      if(w==='cent'||w==='cents'){run.c=(run.c%100||1)*100+(run.c-run.c%100)}
+      else if(w==='mille'){run.t+=(run.c||1)*1000;run.c=0}
+      else if((w==='vingt'||w==='vingts')&&run.c%100>=2&&run.c%100<=9){const r=run.c%100;run.c=run.c-r+r*20}
+      else run.c+=UNITS[w];
+      continue;
+    }
+    flush();out.push(w);
+  }
+  flush();
+  return out.join('').replace(/\s+/g,' ').trim();
+}
+function expand(tok){
+  const r=[];let bad=false;
+  for(let i=0;i<tok.length;i++){
+    const c=tok[i];
+    if(c==='1'&&tok[i+1]==='0'){r.push(10);i++}
+    else if(c==='0')bad=true;
+    else r.push(+c);
+  }
+  return {r,bad};
+}
+function parse(txt,n){
+  const t=wordsToDigits(txt);
+  const m=t.match(/^\s*(?:trou|t)\s*(\d{1,2})\s*[:=,]?\s*(?:score\s*)?(\d{1,2})\s*$/i);
+  if(m){const h=+m[1],v=+m[2];if(h<1||h>n||v<1||v>20)return{err:'Trou ou score hors limites : '+t};return{set:[[h-1,v]],t}}
+  const toks=t.match(/\d+/g);
+  if(!toks)return{err:'Aucun chiffre compris dans « '+txt+' »'};
+  let vals=[],bad=false;
+  for(const k of toks){const e=expand(k);vals=vals.concat(e.r);bad=bad||e.bad}
+  if(bad)return{err:'Un 0 isolé n’est pas un score : '+t};
+  return{seq:vals,t};
+}
+function playing(idx,slope,sss,par){const raw=idx*slope/113+(sss-par);return{raw,v:Math.round(raw)}}
+function recv(si,P,n){if(P>=0)return Math.floor(P/n)+(si<=P%n?1:0);const q=-P;return-(Math.floor(q/n)+(si>n-q%n?1:0))}
+// ---------- END PURE ----------
+
+const BOURGES={id:'bourges',name:'Bourges',par:[4,4,5,4,3,5,3,5,3,4,4,3,5,3,4,4,5,4],si:[15,5,1,3,7,17,11,13,9,2,12,8,14,4,10,18,16,6],tees:[
+ {n:'Blanc',c:'#ffffff',d:[315,347,490,352,197,427,165,465,176,363,387,135,455,134,331,277,465,296],sh:136,rh:70,sd:144,rd:76.4},
+ {n:'Jaune',c:'#f2c94c',d:[315,310,460,321,170,389,145,448,165,350,373,120,442,124,319,267,454,283],sh:133,rh:68.5,sd:140,rd:74.5},
+ {n:'Bleu',c:'#2bb3e6',d:[295,281,416,321,131,358,131,408,149,317,347,111,390,124,310,255,416,263],sh:128,rh:66.4,sd:134,rd:71.8},
+ {n:'Rouge',c:'#d7263d',d:[263,278,391,279,131,349,128,364,117,307,335,101,382,106,303,248,372,255],sh:125,rh:64,sd:132,rd:70.2},
+ {n:'Violet',c:'#6a3d9a',d:[263,205,310,279,80,349,128,285,100,250,310,101,382,106,280,243,300,250],sh:122,rh:62.2,sd:129,rd:67.2},
+ {n:'Orange',c:'#f26b38',d:[180,140,260,120,100,160,130,230,60,120,145,50,240,60,200,150,230,135],sh:113,rh:54,sd:113,rd:54}]};
+const SAMPLE=[5,4,6,5,3,6,4,5,3];
+const KEY='golf-dictee-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=x=>(Math.round(x*10)/10).toString().replace('.',',');
+const rel=x=>x===0?'par':(x>0?'+'+x:'−'+(-x));
+
+let S,hist=[],isSample=false;
+function fresh(){return{courses:[JSON.parse(JSON.stringify(BOURGES))],cid:'bourges',tee:0,sex:'H',index:18.4,scores:Array(18).fill(null)}}
+function load(d){
+  S=d&&d.courses?d:null;
+  if(!S){try{const j=localStorage.getItem(KEY);if(j)S=JSON.parse(j)}catch(e){}}
+  if(!S){S=fresh();S.scores=SAMPLE.concat(Array(9).fill(null));isSample=true}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const C=()=>S.courses.find(c=>c.id===S.cid)||S.courses[0];
+const T=()=>C().tees[S.tee]||C().tees[0];
+function hcp(){const c=C(),t=T(),par=c.par.reduce((a,b)=>a+b,0),sl=S.sex==='H'?t.sh:t.sd,ss=S.sex==='H'?t.rh:t.rd;return Object.assign(playing(+S.index||0,sl,ss,par),{sl,ss,par})}
+
+function render(flash){
+  const c=C(),t=T(),n=c.par.length,P=hcp().v;
+  if(S.scores.length!==n)S.scores=Array(n).fill(null).map((_,i)=>S.scores[i]??null);
+  const next=S.scores.findIndex(v=>v==null);
+  let brut=0,parP=0,cr=0,st=0,pl=0;
+  const row=i=>{
+    const r=recv(c.si[i],P,n),v=S.scores[i];
+    let cls='sc',pts='';
+    if(v!=null){pl++;brut+=v;parP+=c.par[i];cr+=r;const d=v-c.par[i];cls+=' f'+(d<=-2?' b2':d===-1?' b1':d===1?' k1':d>=2?' k2':'');const p=Math.max(0,2+c.par[i]+r-v);st+=p;pts='<span class="pts'+(p?'':' z')+'">'+p+'</span>'}
+    const dots=r>0?'•'.repeat(Math.min(r,3))+(r>3?'+':''):r<0?'−'+(-r):'';
+    const dist=t.d&&t.d[i]?'<small>'+esc(t.d[i])+' m</small>':'';
+    return '<tr class="'+(i===next?'next':'')+(flash&&flash.includes(i)?' flash':'')+'"><td class="h">'+(i+1)+dist+'</td><td>'+c.par[i]+'</td><td>'+c.si[i]+'</td><td class="dots">'+dots+'</td><td><button class="'+cls+'" data-h="'+i+'" aria-label="Score du trou '+(i+1)+'">'+(v??'')+'</button></td><td>'+pts+'</td></tr>';
+  };
+  const part=(a,b,lab)=>{let s=0,p=0,q=0,k=0;for(let i=a;i<b;i++){p+=c.par[i];if(S.scores[i]!=null){s+=S.scores[i];k++;q+=Math.max(0,2+c.par[i]+recv(c.si[i],P,n)-S.scores[i])}}
+    let h='<table><thead><tr><th>Trou</th><th>Par</th><th>Hcp</th><th>Reçus</th><th>Score</th><th>Pts</th></tr></thead><tbody>';
+    for(let i=a;i<b;i++)h+=row(i);
+    return h+'<tr class="tot"><td class="h">'+lab+'</td><td>'+p+'</td><td></td><td></td><td>'+(k?s:'–')+'</td><td>'+(k?q:'–')+'</td></tr></tbody></table>'};
+  $('#card').innerHTML=n>9?part(0,9,'Aller')+part(9,n,'Retour'):part(0,n,'Total');
+  $('#rBrut').textContent=pl?brut:'–';
+  $('#rBrutP').textContent=pl?rel(brut-parP)+(pl<n?' · '+pl+' trous':''):'';
+  $('#rNet').textContent=pl?brut-cr:'–';
+  $('#rNetP').textContent=pl?rel(brut-cr-parP)+' · HCP '+P:'HCP '+P;
+  $('#rSt').textContent=pl?st:'–';
+  $('#rStP').textContent=pl?'pts'+(pl<n?' · '+(st-2*pl>=0?'+':'−')+Math.abs(st-2*pl)+' / 2 par trou':''):'';
+  $('#meta').innerHTML=esc(c.name)+' · <span class="chip" style="background:'+esc(t.c||'#ccc')+'"></span>'+esc(t.n)+' · index '+esc(fmt(+S.index||0));
+  $('#sample').textContent=isSample?'Partie d’exemple : touche « Nouvelle partie » pour commencer la tienne.':'';
+  renderSet();save();
+}
+function renderSet(){
+  const c=C(),h=hcp();
+  $('#idx').value=S.index;
+  $('#sH').setAttribute('aria-pressed',S.sex==='H');$('#sD').setAttribute('aria-pressed',S.sex==='D');
+  $('#crs').innerHTML=S.courses.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===S.cid?' selected':'')+'>'+esc(x.name)+'</option>').join('');
+  $('#tee').innerHTML=c.tees.map((x,i)=>'<option value="'+i+'"'+(i===S.tee?' selected':'')+'>'+esc(x.n)+'</option>').join('');
+  $('#calc').innerHTML='Handicap de jeu : '+esc(fmt(+S.index||0))+' × '+h.sl+' / 113 + ('+esc(fmt(h.ss))+' − '+h.par+') = '+esc(fmt(h.raw))+' → <b>'+h.v+'</b> coups reçus';
+}
+function fb(msg,err,undo){const e=$('#fb');e.className='fb'+(err?' err':'');e.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button" id="fbU">Annuler</button>':'');if(undo)$('#fbU').onclick=doUndo}
+function apply(txt){
+  if(!txt.trim())return;
+  const n=C().par.length,r=parse(txt,n);
+  if(r.err){fb(r.err,true);return}
+  if(isSample){S.scores=Array(n).fill(null);isSample=false}
+  hist.push(S.scores.slice());
+  const ch=[];
+  if(r.set){for(const[h,v]of r.set){S.scores[h]=v;ch.push(h)}fb('Trou '+(ch[0]+1)+' : '+S.scores[ch[0]]+' ✔',false,true)}
+  else{
+    let i=S.scores.findIndex(v=>v==null);
+    if(i<0){hist.pop();fb('La carte est complète. Corrige un trou en le touchant ou dis « trou 7 : 6 ».',true);return}
+    const drop=[];
+    for(const v of r.seq){if(i>=n){drop.push(v);continue}S.scores[i]=v;ch.push(i);i++;while(i<n&&S.scores[i]!=null)i++}
+    fb((ch.length>1?'Trous '+(ch[0]+1)+'–'+(ch[ch.length-1]+1):'Trou '+(ch[0]+1))+' : '+r.seq.slice(0,ch.length).join(' ')+' ✔'+(drop.length?' (ignoré : '+drop.join(' ')+')':''),false,true);
+  }
+  render(ch);
+  $('#say').value='';
+}
+function doUndo(){if(!hist.length){fb('Rien à annuler.',true);return}S.scores=hist.pop();fb('Dernière saisie annulée.');render()}
+
+// dialog
+let cur=-1;
+$('#pad').innerHTML=Array.from({length:15},(_,i)=>'<button type="button" data-v="'+(i+1)+'">'+(i+1)+'</button>').join('');
+function openD(i){cur=i;const c=C();$('#dlgT').textContent='Trou '+(i+1)+' · par '+c.par[i];$('#dlg').classList.add('open');$('#pad button').focus()}
+function closeD(){$('#dlg').classList.remove('open');cur=-1}
+$('#card').addEventListener('click',e=>{const b=e.target.closest('.sc');if(b)openD(+b.dataset.h)});
+$('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur<0)return;if(isSample){S.scores=Array(C().par.length).fill(null);isSample=false}hist.push(S.scores.slice());S.scores[cur]=+b.dataset.v;const h=cur;closeD();fb('Trou '+(h+1)+' : '+S.scores[h]+' ✔',false,true);render([h])});
+$('#dClr').onclick=()=>{if(cur<0)return;hist.push(S.scores.slice());S.scores[cur]=null;closeD();render()};
+$('#dX').onclick=closeD;
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeD()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
+
+$('#f').addEventListener('submit',e=>{e.preventDefault();apply($('#say').value)});
+$('#undo').onclick=doUndo;
+$('#reset').onclick=()=>{hist.push(S.scores.slice());S.scores=Array(C().par.length).fill(null);isSample=false;fb('Nouvelle partie. Annuler pour revenir en arrière.',false,true);render();$('#say').focus()};
+$('#idx').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v)){S.index=v;render()}});
+$('#sH').onclick=()=>{S.sex='H';render()};
+$('#sD').onclick=()=>{S.sex='D';render()};
+$('#crs').onchange=e=>{S.cid=e.target.value;S.tee=0;render();renderEd()};
+$('#tee').onchange=e=>{S.tee=+e.target.value;render()};
+
+// speech (only where the browser allows it)
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const m=$('#mic');m.style.display='inline-block';let rec=null;
+  m.onclick=()=>{if(rec){try{rec.stop()}catch(e){}return}
+    try{rec=new SR();rec.lang='fr-FR';rec.interimResults=false;rec.maxAlternatives=1;
+      rec.onresult=e=>{const t=e.results[0][0].transcript;$('#say').value=t;apply(t)};
+      rec.onerror=()=>{m.style.display='none';fb('Le micro direct n’est pas autorisé ici : utilise le micro du clavier.',true)};
+      rec.onend=()=>{rec=null;m.classList.remove('on')};
+      rec.start();m.classList.add('on')}catch(e){rec=null;m.style.display='none';fb('Le micro direct n’est pas disponible : utilise le micro du clavier.',true)}}}
+
+// course editor
+function renderEd(){
+  const c=C(),n=c.par.length;
+  const half=(a,b)=>'<table><thead><tr><th>Trou</th><th>Par</th><th>Hcp</th></tr></thead><tbody>'+Array.from({length:b-a},(_,k)=>{const i=a+k;return '<tr><td>'+(i+1)+'</td><td><input type="number" inputmode="numeric" min="3" max="6" data-p="'+i+'" value="'+c.par[i]+'" aria-label="Par trou '+(i+1)+'"></td><td><input type="number" inputmode="numeric" min="1" max="'+n+'" data-s="'+i+'" value="'+c.si[i]+'" aria-label="Handicap trou '+(i+1)+'"></td></tr>'}).join('')+'</tbody></table>';
+  const tees='<div class="scroll"><table class="tees"><thead><tr><th>Départ</th><th>Slope H</th><th>SSS H</th><th>Slope D</th><th>SSS D</th></tr></thead><tbody>'+c.tees.map((t,i)=>'<tr><td><input class="nm" data-t="'+i+'" data-k="n" value="'+esc(t.n)+'" aria-label="Nom du départ"></td>'+['sh','rh','sd','rd'].map(k=>'<td><input type="number" step="0.1" inputmode="decimal" data-t="'+i+'" data-k="'+k+'" value="'+esc(t[k])+'" aria-label="'+k+'"></td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  const ok=[...c.si].sort((a,b)=>a-b).every((v,i)=>v===i+1);
+  $('#edBody').innerHTML='<div class="set" style="box-shadow:none;padding:0 0 12px"><div><label for="eName">Nom du parcours</label><input id="eName" value="'+esc(c.name)+'"></div></div>'+
+   '<div class="holes">'+(n>9?half(0,9)+half(9,n):half(0,n))+'</div>'+(ok?'':'<p class="warn">Les handicaps des trous doivent aller de 1 à '+n+', chacun une fois.</p>')+
+   '<h2 style="font-size:22px;margin:18px 0 8px">Départs</h2>'+tees+
+   '<div class="acts"><button type="button" id="eTee">Ajouter un départ</button><button type="button" id="eNew18">Nouveau parcours 18 trous</button><button type="button" id="eNew9">Nouveau parcours 9 trous</button><button type="button" id="eDel">Supprimer ce parcours</button></div>'+
+   '<h2 style="font-size:22px;margin:18px 0 8px">Fichier des parcours</h2><div class="acts" style="margin-top:0"><button type="button" id="eCopy">Copier le fichier</button><label class="btnf" style="margin:0"><input type="file" id="eFile" accept=".json,application/json,text/plain" style="min-height:44px"></label></div>'+
+   '<p class="note">« Copier » met tous tes parcours au format texte dans le presse-papiers : colle-le dans un fichier .json pour le garder. Pour le recharger, choisis ce fichier ou colle son contenu ci-dessous.</p><textarea id="eTxt" aria-label="Contenu du fichier des parcours" placeholder="Colle ici le contenu du fichier"></textarea><div class="acts"><button type="button" id="eImp">Importer le texte collé</button></div><p class="note" id="eMsg"></p>';
+}
+$('#edBody').addEventListener('change',e=>{
+  const c=C(),el=e.target;
+  if(el.dataset.p!=null){c.par[+el.dataset.p]=+el.value||c.par[+el.dataset.p]}
+  else if(el.dataset.s!=null){c.si[+el.dataset.s]=+el.value||c.si[+el.dataset.s]}
+  else if(el.dataset.t!=null){const t=c.tees[+el.dataset.t],k=el.dataset.k;t[k]=k==='n'?el.value:parseFloat(String(el.value).replace(',','.'))||0}
+  else if(el.id==='eName'){c.name=el.value||c.name}
+  else if(el.id==='eFile'&&el.files[0]){el.files[0].text().then(importTxt);return}
+  else return;
+  render();renderEd();
+});
+function importTxt(txt){
+  try{let d=JSON.parse(txt);if(!Array.isArray(d))d=d.courses||[d];
+    let k=0;for(const c of d){if(!c||!Array.isArray(c.par)||!Array.isArray(c.si)||!Array.isArray(c.tees)||c.par.length!==c.si.length)continue;
+      c.id=String(c.id||('c'+Date.now()+k));c.name=String(c.name||'Parcours');
+      const i=S.courses.findIndex(x=>x.id===c.id);if(i>=0)S.courses[i]=c;else S.courses.push(c);k++}
+    render();renderEd();$('#eMsg').textContent=k?k+' parcours importé'+(k>1?'s':'')+'.':'Aucun parcours valable dans ce fichier.';
+  }catch(e){$('#eMsg').textContent='Texte illisible : vérifie que c’est bien le fichier copié depuis cette page.'}
+}
+$('#edBody').addEventListener('click',e=>{
+  const id=e.target.id,c=C();
+  if(id==='eTee'){c.tees.push({n:'Nouveau',c:'#999999',d:[],sh:113,rh:c.par.reduce((a,b)=>a+b,0),sd:113,rd:c.par.reduce((a,b)=>a+b,0)});renderEd();render()}
+  if(id==='eNew18'||id==='eNew9'){const n=id==='eNew9'?9:18;const nc={id:'c'+Date.now(),name:'Nouveau parcours',par:Array(n).fill(4),si:Array.from({length:n},(_,i)=>i+1),tees:[{n:'Jaune',c:'#f2c94c',d:[],sh:113,rh:n*4,sd:113,rd:n*4}]};S.courses.push(nc);S.cid=nc.id;S.tee=0;S.scores=Array(n).fill(null);isSample=false;render();renderEd()}
+  if(id==='eDel'){if(S.courses.length<2){$('#eMsg').textContent='Garde au moins un parcours.';return}
+    if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Confirmer la suppression de '+c.name;return}
+    S.courses=S.courses.filter(x=>x.id!==c.id);S.cid=S.courses[0].id;S.tee=0;render();renderEd()}
+  if(id==='eCopy'){const j=JSON.stringify(S.courses,null,1);
+    const done=()=>{$('#eMsg').textContent='Fichier copié : colle-le dans une note ou un fichier .json.'};
+    try{navigator.clipboard.writeText(j).then(done,()=>{$('#eTxt').value=j;$('#eTxt').select();$('#eMsg').textContent='Copie automatique refusée : le contenu est dans la zone ci-dessous, sélectionne-le et copie-le.'})}
+    catch(err){$('#eTxt').value=j;$('#eMsg').textContent='Le contenu est dans la zone ci-dessous : copie-le.'}}
+  if(id==='eImp')importTxt($('#eTxt').value);
+});
+
+const start=d=>{load(d);render();renderEd()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
