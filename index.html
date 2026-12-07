@@ -28,16 +28,24 @@ h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;letter-spacing:-.01e
 .chip{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.3);vertical-align:-1px;margin-right:4px}
 .resbox{background:var(--green);color:#fff;border-radius:12px;padding:14px clamp(12px,2.5vw,20px) 16px;margin-top:18px}
 .resbox h2{margin:0 0 4px;color:#fff}
-.resbox table.rt{margin-top:8px;background:rgba(255,255,255,.08);box-shadow:none;color:#fff}
-.rt th{background:transparent;color:rgba(255,255,255,.8);font:500 14px Barlow,sans-serif;border-bottom:1px solid rgba(255,255,255,.2);padding:6px}
-.rt td{border-bottom:1px solid rgba(255,255,255,.14);font:600 clamp(20px,5.5vw,26px)/1.05 "Barlow Condensed",sans-serif;padding:7px 6px;text-align:right}
-.rt td:first-child,.rt th:first-child{text-align:left;font:500 15px/1.2 Barlow,sans-serif;white-space:normal}
-.rt th:not(:first-child){text-align:right}
-.rt td.t{font-size:clamp(28px,8vw,40px);font-weight:700}
-.rt tr.sf td.t{color:var(--flag)}
-.rt tr.gap td{border-top:2px solid rgba(255,255,255,.35)}
-.rt td small{display:block;font:400 12px Barlow,sans-serif;opacity:.8;margin-top:2px}
-.rt tbody tr:last-child td{border-bottom:0}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(min-width:760px){.kp{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kp>div{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px}
+.kp .lab{font-size:14px;opacity:.9}
+.kp b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:700 clamp(34px,9vw,46px)/1.05 "Barlow Condensed",sans-serif;margin:2px 0}
+.kp b.y{color:var(--flag)}
+.kp b.e{opacity:.5}
+.kp .pl{font:600 15px Barlow,sans-serif;padding:2px 8px;border-radius:12px;line-height:1.3}
+.kp .pl.up{background:#f7c1c1;color:#791f1f}
+.kp .pl.dn{background:#c0dd97;color:#27500a}
+.kp .pl.eq{background:#f1efe8;color:#2c2c2a}
+.kp .ar{font-size:14px;opacity:.88;white-space:nowrap}
+.dist{margin-top:14px}
+.dist .bar{display:flex;height:28px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.12)}
+.dist .bar i{display:flex;align-items:center;justify-content:center;font:700 16px "Barlow Condensed",sans-serif;font-style:normal;min-width:0}
+.dist .lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:8px}
+.dist .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.4)}
+.dist .bw{font-size:14px;margin-top:8px;opacity:.95}
 .rnote{margin:6px 0 0;font-size:13px;opacity:.85}
 .dict{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(4vw,16px)}
 .row{display:flex;gap:8px;align-items:center}
@@ -204,10 +212,8 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 
   <section class="resbox" aria-labelledby="resT">
     <h2 id="resT">Résultats</h2>
-    <table class="rt">
-      <thead><tr><th></th><th>Aller</th><th>Retour</th><th>Total</th></tr></thead>
-      <tbody id="rt"></tbody>
-    </table>
+    <div class="kp" id="kp"></div>
+    <div class="dist" id="dist"></div>
     <p class="rnote" id="rnote"></p>
   </section>
 
@@ -283,9 +289,9 @@ function recv(si,P,n){if(P>=0)return Math.floor(P/n)+(si<=P%n?1:0);const q=-P;re
 
 const BOURGES={id:'bourges',name:'Bourges',par:[4,4,5,4,3,5,3,5,3,4,4,3,5,3,4,4,5,4],si:[15,5,1,3,7,17,11,13,9,2,12,8,14,4,10,18,16,6],tees:[
  {n:'Blanc',c:'#ffffff',d:[315,347,490,352,197,427,165,465,176,363,387,135,455,134,331,277,465,296],sh:136,rh:70,sd:144,rd:76.4},
- {n:'Jaune',c:'#f2c94c',d:[315,310,460,321,170,389,145,448,165,350,373,120,442,124,319,267,454,283],sh:133,rh:68.5,sd:140,rd:74.5},
+ {n:'Jaune',c:'#f2c94c',d:[315,310,460,321,170,389,145,448,165,350,373,120,442,124,319,267,454,283],sh:133,rh:68.6,sd:140,rd:74.5},
  {n:'Bleu',c:'#2bb3e6',d:[295,281,416,321,131,358,131,408,149,317,347,111,390,124,310,255,416,263],sh:128,rh:66.4,sd:134,rd:71.8},
- {n:'Rouge',c:'#d7263d',d:[263,278,391,279,131,349,128,364,117,307,335,101,382,106,303,248,372,255],sh:125,rh:64,sd:132,rd:70.2},
+ {n:'Rouge',c:'#d7263d',d:[263,278,391,279,131,349,128,364,117,307,335,101,382,106,303,248,372,255],sh:125,rh:64.9,sd:132,rd:70.2},
  {n:'Violet',c:'#6a3d9a',d:[263,205,310,279,80,349,128,285,100,250,310,101,382,106,280,243,300,250],sh:122,rh:62.2,sd:129,rd:67.2},
  {n:'Orange',c:'#f26b38',d:[180,140,260,120,100,160,130,230,60,120,145,50,240,60,200,150,230,135],sh:113,rh:54,sd:113,rd:54}]};
 const SAMPLE=[5,4,6,5,3,6,4,5,3];
@@ -302,6 +308,7 @@ function load(d){
   if(!S){try{const j=localStorage.getItem(KEY);if(j)S=JSON.parse(j)}catch(e){}}
   if(!S){S=fresh();S.scores=SAMPLE.concat(Array(9).fill(null));isSample=true}
 }
+function migrate(){if((S.dataV||1)<2){const b=S.courses.find(c=>c.id==='bourges');if(b){for(const t of b.tees){if(t.n==='Jaune'&&t.rh===68.5)t.rh=68.6;if(t.n==='Rouge'&&t.rh===64)t.rh=64.9}}S.dataV=2}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const C=()=>S.courses.find(c=>c.id===S.cid)||S.courses[0];
 const T=()=>C().tees[S.tee]||C().tees[0];
@@ -329,13 +336,26 @@ function render(flash){
   const seg=(a,b)=>{const o={k:0,b:0,n:0,par:0,sb:0,sn:0};for(let i=a;i<b;i++){const v=S.scores[i];if(v==null)continue;const r=recv(c.si[i],P,n);o.k++;o.b+=v;o.n+=v-r;o.par+=c.par[i];o.sb+=Math.max(0,2+c.par[i]-v);o.sn+=Math.max(0,2+c.par[i]+r-v)}return o};
   const half=n>9?Math.ceil(n/2):n;
   const segs=n>9?[seg(0,half),seg(half,n),seg(0,n)]:[null,null,seg(0,n)];
-  const cell=(o,f,ex,t)=>'<td'+(t?' class="t"':'')+'>'+(o&&o.k?f(o)+(ex?'<small>'+ex(o)+'</small>':''):'–')+'</td>';
-  const line=(lab,f,ex,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+lab+'</td>'+segs.map((o,j)=>cell(o,f,ex,j===2)).join('')+'</tr>';
-  $('#rt').innerHTML=
-    line('Stroke play brut',o=>o.b,o=>rel(o.b-o.par))+
-    line('Stroke play net',o=>o.n,o=>rel(o.n-o.par))+
-    line('Stableford brut',o=>o.sb,o=>'pts','sf gap')+
-    line('Stableford net',o=>o.sn,o=>'pts','sf');
+  const tot=segs[2],al=segs[0],re=segs[1];
+  const pill=d=>'<span class="pl '+(d>0?'up':d<0?'dn':'eq')+'">'+rel(d)+'</span>';
+  const ar=f=>n>9&&tot.k?'<div class="ar">Aller '+(al.k?f(al):'–')+' · Retour '+(re.k?f(re):'–')+'</div>':'';
+  const tile=(lab,v,extra,cls,f)=>'<div><div class="lab">'+lab+'</div><b class="'+(tot.k?cls:'e')+'">'+(tot.k?v:'–')+(tot.k&&extra?extra:'')+'</b>'+ar(f)+'</div>';
+  $('#kp').innerHTML=
+    tile('Stroke play brut',tot.b,pill(tot.b-tot.par),'',o=>o.b)+
+    tile('Stroke play net',tot.n,pill(tot.n-tot.par),'',o=>o.n)+
+    tile('Stableford brut',tot.sb,'','',o=>o.sb)+
+    tile('Stableford net',tot.sn,'','y',o=>o.sn);
+  const cats=[['Eagles ou mieux','#f2c230','#5a3d00',d=>d<=-2],['Birdies','#d0342c','#fff',d=>d===-1],['Pars','#f1efe8','#2c2c2a',d=>d===0],['Bogeys','#85b7eb','#042c53',d=>d===1],['Doubles et +','#17407a','#fff',d=>d>=2]];
+  const diffs=S.scores.map((v,i)=>v==null?null:v-c.par[i]);
+  const played=diffs.filter(d=>d!=null);
+  if(played.length){
+    const cnt=cats.map(k=>played.filter(k[3]).length);
+    let bi=-1,wi=-1;diffs.forEach((d,i)=>{if(d==null)return;if(bi<0||d<diffs[bi])bi=i;if(wi<0||d>diffs[wi])wi=i});
+    const nm=d=>d<=-3?'albatros':d===-2?'eagle':d===-1?'birdie':d===0?'par':d===1?'bogey':d===2?'double bogey':d===3?'triple bogey':'+'+d;
+    $('#dist').innerHTML='<div class="bar" role="img" aria-label="Répartition des scores">'+cats.map((k,j)=>cnt[j]?'<i style="flex:'+cnt[j]+';background:'+k[1]+';color:'+k[2]+'">'+cnt[j]+'</i>':'').join('')+'</div>'+
+      '<div class="lg">'+cats.map((k,j)=>cnt[j]?'<span><i style="background:'+k[1]+'"></i>'+k[0]+' '+cnt[j]+'</span>':'').join('')+'</div>'+
+      (played.length>1&&diffs[bi]!==diffs[wi]?'<div class="bw">Meilleur trou : '+(bi+1)+' ('+nm(diffs[bi])+') · Trou à revoir : '+(wi+1)+' ('+nm(diffs[wi])+')</div>':'');
+  }else $('#dist').innerHTML='';
   $('#rnote').textContent='Handicap de jeu '+P+(pl&&pl<n?' · '+pl+' trous joués sur '+n:'')+' · Stableford : 2 pts au par, net avec tes coups reçus.';
   $('#meta').innerHTML=esc(c.name)+' · <span class="chip" style="background:'+esc(t.c||'#ccc')+'"></span>'+esc(t.n)+(isScr()?' · scramble · HCP '+esc(hcp().v):' · index '+esc(fmt(+S.index||0)));
   $('#sample').textContent=isSample?'Partie d’exemple : touche « Nouvelle partie » pour commencer la tienne.':'';
@@ -493,19 +513,21 @@ if(SR){const m=$('#mic');m.style.display='inline-block';let rec=null,on=false,lo
 
 // course editor
 function renderEd(){
-  const c=C(),n=c.par.length;
-  const half=(a,b)=>'<table><thead><tr><th>Trou</th><th>Par</th><th>Hcp</th></tr></thead><tbody>'+Array.from({length:b-a},(_,k)=>{const i=a+k;return '<tr><td>'+(i+1)+'</td><td><input type="number" inputmode="numeric" min="3" max="6" data-p="'+i+'" value="'+c.par[i]+'" aria-label="Par trou '+(i+1)+'"></td><td><input type="number" inputmode="numeric" min="1" max="'+n+'" data-s="'+i+'" value="'+c.si[i]+'" aria-label="Handicap trou '+(i+1)+'"></td></tr>'}).join('')+'</tbody></table>';
-  const tees='<div class="scroll"><table class="tees"><thead><tr><th>Départ</th><th>Slope H</th><th>SSS H</th><th>Slope D</th><th>SSS D</th></tr></thead><tbody>'+c.tees.map((t,i)=>'<tr><td><input class="nm" data-t="'+i+'" data-k="n" value="'+esc(t.n)+'" aria-label="Nom du départ"></td>'+['sh','rh','sd','rd'].map(k=>'<td><input type="number" step="0.1" inputmode="decimal" data-t="'+i+'" data-k="'+k+'" value="'+esc(t[k])+'" aria-label="'+k+'"></td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  const c=C(),n=c.par.length,dis=c.official?' disabled':'';
+  const half=(a,b)=>'<table><thead><tr><th>Trou</th><th>Par</th><th>Hcp</th></tr></thead><tbody>'+Array.from({length:b-a},(_,k)=>{const i=a+k;return '<tr><td>'+(i+1)+'</td><td><input type="number" inputmode="numeric" min="3" max="6" data-p="'+i+'"'+dis+' value="'+c.par[i]+'" aria-label="Par trou '+(i+1)+'"></td><td><input type="number" inputmode="numeric" min="1" max="'+n+'" data-s="'+i+'"'+dis+' value="'+c.si[i]+'" aria-label="Handicap trou '+(i+1)+'"></td></tr>'}).join('')+'</tbody></table>';
+  const tees='<div class="scroll"><table class="tees"><thead><tr><th>Départ</th><th>Slope H</th><th>SSS H</th><th>Slope D</th><th>SSS D</th></tr></thead><tbody>'+c.tees.map((t,i)=>'<tr><td><input class="nm" data-t="'+i+'" data-k="n"'+dis+' value="'+esc(t.n)+'" aria-label="Nom du départ"></td>'+['sh','rh','sd','rd'].map(k=>'<td><input type="number" step="0.1" inputmode="decimal" data-t="'+i+'" data-k="'+k+'"'+dis+' value="'+esc(t[k])+'" aria-label="'+k+'"></td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   const ok=[...c.si].sort((a,b)=>a-b).every((v,i)=>v===i+1);
-  $('#edBody').innerHTML='<div class="set" style="box-shadow:none;padding:0 0 12px"><div><label for="eName">Nom du parcours</label><input id="eName" value="'+esc(c.name)+'"></div></div>'+
+  $('#edBody').innerHTML='<div class="set" style="box-shadow:none;padding:0 0 12px"><div><label for="eName">Nom du parcours</label><input id="eName"'+dis+' value="'+esc(c.name)+'"></div></div>'+
+   (c.official?'<p class="note">Parcours officiel de l’association (données ffgolf'+(S.offMaj?', mises à jour le '+esc(new Date(S.offMaj).toLocaleDateString('fr-FR')):'')+'). Il se met à jour automatiquement : pour le modifier, crée une copie.</p>':'')+
    '<div class="holes">'+(n>9?half(0,9)+half(9,n):half(0,n))+'</div>'+(ok?'':'<p class="warn">Les handicaps des trous doivent aller de 1 à '+n+', chacun une fois.</p>')+
    '<h2 style="font-size:22px;margin:18px 0 8px">Départs</h2>'+tees+
-   '<div class="acts"><button type="button" id="eTee">Ajouter un départ</button><button type="button" id="eNew18">Nouveau parcours 18 trous</button><button type="button" id="eNew9">Nouveau parcours 9 trous</button><button type="button" id="eDel">Supprimer ce parcours</button></div>'+
+   '<div class="acts">'+(c.official?'<button type="button" id="eDup">Créer une copie modifiable</button>':'<button type="button" id="eTee">Ajouter un départ</button>')+'<button type="button" id="eNew18">Nouveau parcours 18 trous</button><button type="button" id="eNew9">Nouveau parcours 9 trous</button>'+(c.official?'':'<button type="button" id="eDel">Supprimer ce parcours</button>')+'</div>'+
    '<h2 style="font-size:22px;margin:18px 0 8px">Fichier des parcours</h2><div class="acts" style="margin-top:0"><button type="button" id="eCopy">Copier le fichier</button><label class="btnf" style="margin:0"><input type="file" id="eFile" accept=".json,application/json,text/plain" style="min-height:44px"></label></div>'+
    '<p class="note">« Copier » met tous tes parcours au format texte dans le presse-papiers : colle-le dans un fichier .json pour le garder. Pour le recharger, choisis ce fichier ou colle son contenu ci-dessous.</p><textarea id="eTxt" aria-label="Contenu du fichier des parcours" placeholder="Colle ici le contenu du fichier"></textarea><div class="acts"><button type="button" id="eImp">Importer le texte collé</button></div><p class="note" id="eMsg"></p>';
 }
 $('#edBody').addEventListener('change',e=>{
   const c=C(),el=e.target;
+  if(c.official&&el.id!=='eFile')return;
   if(el.dataset.p!=null){c.par[+el.dataset.p]=+el.value||c.par[+el.dataset.p]}
   else if(el.dataset.s!=null){c.si[+el.dataset.s]=+el.value||c.si[+el.dataset.s]}
   else if(el.dataset.t!=null){const t=c.tees[+el.dataset.t],k=el.dataset.k;t[k]=k==='n'?el.value:parseFloat(String(el.value).replace(',','.'))||0}
@@ -517,13 +539,14 @@ $('#edBody').addEventListener('change',e=>{
 function importTxt(txt){
   try{let d=JSON.parse(txt);if(!Array.isArray(d))d=d.courses||[d];
     let k=0;for(const c of d){if(!c||!Array.isArray(c.par)||!Array.isArray(c.si)||!Array.isArray(c.tees)||c.par.length!==c.si.length)continue;
-      c.id=String(c.id||('c'+Date.now()+k));c.name=String(c.name||'Parcours');
+      delete c.official;c.id=String(c.id||('c'+Date.now()+k));if(S.courses.some(x=>x.id===c.id&&x.official))c.id='c'+Date.now()+k;c.name=String(c.name||'Parcours');
       const i=S.courses.findIndex(x=>x.id===c.id);if(i>=0)S.courses[i]=c;else S.courses.push(c);k++}
     render();renderEd();$('#eMsg').textContent=k?k+' parcours importé'+(k>1?'s':'')+'.':'Aucun parcours valable dans ce fichier.';
   }catch(e){$('#eMsg').textContent='Texte illisible : vérifie que c’est bien le fichier copié depuis cette page.'}
 }
 $('#edBody').addEventListener('click',e=>{
   const id=e.target.id,c=C();
+  if(id==='eDup'){const nc=JSON.parse(JSON.stringify(c));delete nc.official;nc.id='c'+Date.now();nc.name=c.name+' (copie)';S.courses.push(nc);S.cid=nc.id;render();renderEd();$('#eMsg').textContent='Copie créée : tu peux la modifier.'}
   if(id==='eTee'){c.tees.push({n:'Nouveau',c:'#999999',d:[],sh:113,rh:c.par.reduce((a,b)=>a+b,0),sd:113,rd:c.par.reduce((a,b)=>a+b,0)});renderEd();render()}
   if(id==='eNew18'||id==='eNew9'){const n=id==='eNew9'?9:18;const nc={id:'c'+Date.now(),name:'Nouveau parcours',par:Array(n).fill(4),si:Array.from({length:n},(_,i)=>i+1),tees:[{n:'Jaune',c:'#f2c94c',d:[],sh:113,rh:n*4,sd:113,rd:n*4}]};S.courses.push(nc);S.cid=nc.id;S.tee=0;S.scores=Array(n).fill(null);isSample=false;render();renderEd()}
   if(id==='eDel'){if(S.courses.length<2){$('#eMsg').textContent='Garde au moins un parcours.';return}
@@ -536,7 +559,23 @@ $('#edBody').addEventListener('click',e=>{
   if(id==='eImp')importTxt($('#eTxt').value);
 });
 
-const start=d=>{load(d);render();renderEd()};
+function applyOfficial(list,maj){
+  const ok=list.filter(c=>c&&c.id&&Array.isArray(c.par)&&Array.isArray(c.si)&&Array.isArray(c.tees)&&c.tees.length&&c.par.length===c.si.length);
+  if(!ok.length)return false;
+  const ids=new Set(ok.map(c=>String(c.id)));
+  S.courses=S.courses.filter(c=>!(c.official&&!ids.has(String(c.id))));
+  for(const oc of ok){const c=JSON.parse(JSON.stringify(oc));c.id=String(c.id);c.official=true;const i=S.courses.findIndex(x=>x.id===c.id);if(i>=0)S.courses[i]=c;else S.courses.push(c)}
+  if(!S.courses.some(c=>c.id===S.cid)){S.cid=S.courses[0].id;S.tee=0}
+  if(!C().tees[S.tee])S.tee=0;
+  if(maj)S.offMaj=maj;
+  return true;
+}
+async function loadOfficial(){
+  try{const r=await fetch('parcours.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json();
+    const list=Array.isArray(j)?j:(j.parcours||j.courses);if(!Array.isArray(list))return;
+    if(applyOfficial(list,j.maj)){render();renderEd()}}catch(e){}
+}
+const start=d=>{load(d);migrate();render();renderEd();loadOfficial()};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
