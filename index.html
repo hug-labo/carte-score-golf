@@ -135,6 +135,9 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 .boxes b{font:600 clamp(26px,5vw,36px)/1.1 Caveat,cursive;color:#3a3a3a}
 .sheet .foot{font-size:12px;color:#555;margin-top:10px}
 .setup{padding:12px max(4vw,16px) 0}
+.set .scr{display:none}
+.set.isScr .scr{display:block}
+.set.isScr .ind{display:none}
 .setup details{margin-top:0}
 .setup .set{box-shadow:none;border-radius:0 0 12px 12px;padding-top:4px}
 #listen{display:none;font-size:15px;font-weight:600;color:var(--bad);margin-top:6px}
@@ -152,8 +155,10 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 <section class="setup"><div class="wrap">
   <details id="setD" open><summary id="setS">Joueur et parcours</summary>
   <div class="set">
-    <div><label for="idx">Index</label><input id="idx" type="number" step="0.1" min="-10" max="54" inputmode="decimal"></div>
-    <div><label>Repères</label><div class="seg"><button id="sH" type="button">Hommes</button><button id="sD" type="button">Dames</button></div></div>
+    <div><label>Formule</label><div class="seg"><button id="mI" type="button">Individuel</button><button id="mS" type="button">Scramble</button></div></div>
+    <div class="ind"><label for="idx">Index</label><input id="idx" type="number" step="0.1" min="-10" max="54" inputmode="decimal"></div>
+    <div class="scr"><label for="thc">HCP de jeu de l’équipe</label><input id="thc" type="number" step="1" min="-10" max="72" inputmode="numeric"></div>
+    <div class="ind"><label>Repères</label><div class="seg"><button id="sH" type="button">Hommes</button><button id="sD" type="button">Dames</button></div></div>
     <div><label for="crs">Parcours</label><select id="crs"></select></div>
     <div><label for="tee">Départ</label><select id="tee"></select></div>
     <div class="calc" id="calc"></div>
@@ -277,7 +282,8 @@ function load(d){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const C=()=>S.courses.find(c=>c.id===S.cid)||S.courses[0];
 const T=()=>C().tees[S.tee]||C().tees[0];
-function hcp(){const c=C(),t=T(),par=c.par.reduce((a,b)=>a+b,0),sl=S.sex==='H'?t.sh:t.sd,ss=S.sex==='H'?t.rh:t.rd;return Object.assign(playing(+S.index||0,sl,ss,par),{sl,ss,par})}
+const isScr=()=>S.mode==='scr';
+function hcp(){const c=C(),t=T(),par=c.par.reduce((a,b)=>a+b,0),sl=S.sex==='H'?t.sh:t.sd,ss=S.sex==='H'?t.rh:t.rd;if(isScr()){const v=Math.round(+S.teamHcp||0);return{raw:v,v,sl,ss,par,scr:true}}return Object.assign(playing(+S.index||0,sl,ss,par),{sl,ss,par})}
 
 function render(flash){
   const c=C(),t=T(),n=c.par.length,P=hcp().v;
@@ -308,20 +314,22 @@ function render(flash){
     line('Stableford brut',o=>o.sb,o=>'pts','sf gap')+
     line('Stableford net',o=>o.sn,o=>'pts','sf');
   $('#rnote').textContent='Handicap de jeu '+P+(pl&&pl<n?' · '+pl+' trous joués sur '+n:'')+' · Stableford : 2 pts au par, net avec tes coups reçus.';
-  $('#meta').innerHTML=esc(c.name)+' · <span class="chip" style="background:'+esc(t.c||'#ccc')+'"></span>'+esc(t.n)+' · index '+esc(fmt(+S.index||0));
+  $('#meta').innerHTML=esc(c.name)+' · <span class="chip" style="background:'+esc(t.c||'#ccc')+'"></span>'+esc(t.n)+(isScr()?' · scramble · HCP '+esc(hcp().v):' · index '+esc(fmt(+S.index||0)));
   $('#sample').textContent=isSample?'Partie d’exemple : touche « Nouvelle partie » pour commencer la tienne.':'';
   renderSet();save();
   if($('#pp').classList.contains('open'))renderPaper();
 }
 function renderSet(){
   const c=C(),h=hcp();
-  $('#idx').value=S.index;
+  const ae=document.activeElement;if(ae!==$('#idx'))$('#idx').value=S.index;if(ae!==$('#thc'))$('#thc').value=S.teamHcp??'';
+  $('#mI').setAttribute('aria-pressed',!isScr());$('#mS').setAttribute('aria-pressed',isScr());
+  document.querySelector('.set').classList.toggle('isScr',isScr());
   $('#sH').setAttribute('aria-pressed',S.sex==='H');$('#sD').setAttribute('aria-pressed',S.sex==='D');
   $('#crs').innerHTML=S.courses.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===S.cid?' selected':'')+'>'+esc(x.name)+'</option>').join('');
   $('#tee').innerHTML=c.tees.map((x,i)=>'<option value="'+i+'"'+(i===S.tee?' selected':'')+'>'+esc(x.n)+'</option>').join('');
-  $('#setS').textContent='Joueur et parcours : '+c.name+' · '+T().n+' · index '+fmt(+S.index||0)+' · '+h.v+' coups reçus';
+  $('#setS').textContent=(isScr()?'Équipe et parcours : '+c.name+' · '+T().n+' · scramble':'Joueur et parcours : '+c.name+' · '+T().n+' · index '+fmt(+S.index||0))+' · '+h.v+' coups reçus';
   $('#setD').open=S.setOpen!==false;
-  $('#calc').innerHTML='Handicap de jeu : '+esc(fmt(+S.index||0))+' × '+h.sl+' / 113 + ('+esc(fmt(h.ss))+' − '+h.par+') = '+esc(fmt(h.raw))+' → <b>'+h.v+'</b> coups reçus';
+  $('#calc').innerHTML=isScr()?'Scramble : l’équipe reçoit <b>'+h.v+'</b> coups, répartis selon le Hcp des trous. Le repère sert seulement à afficher les distances.':'Handicap de jeu : '+esc(fmt(+S.index||0))+' × '+h.sl+' / 113 + ('+esc(fmt(h.ss))+' − '+h.par+') = '+esc(fmt(h.raw))+' → <b>'+h.v+'</b> coups reçus';
 }
 function fb(msg,err,undo){const e=$('#fb');e.className='fb'+(err?' err':'');e.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button" id="fbU">Annuler</button>':'');if(undo)$('#fbU').onclick=doUndo}
 function apply(txt){
@@ -367,7 +375,7 @@ function renderPaper(){
   const sb=sum(0,n,i=>sc(i)==null?null:Math.max(0,2+c.par[i]-sc(i))),sn=sum(0,n,pts);
   const d=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
   $('#sheet').innerHTML='<h3>CARTE DE SCORE</h3><div class="sub">'+esc(c.name)+' · '+esc(d)+'</div>'+
-    '<div class="who"><span><b>Joueur</b></span><span>Index : '+esc(fmt(+S.index||0))+'</span><span>Repères '+esc(t.n)+(S.sex==='D'?' (dames)':'')+'</span><span>SSS : '+esc(String(h.ss).replace('.',','))+'</span><span>Slope : '+esc(h.sl)+'</span><span><b>Hcp de jeu : '+P+'</b></span></div>'+
+    (isScr()?'<div class="who"><span><b>Équipe</b></span><span>Scramble</span><span>Repères '+esc(t.n)+'</span><span><b>Hcp de jeu : '+P+'</b></span></div>':'<div class="who"><span><b>Joueur</b></span><span>Index : '+esc(fmt(+S.index||0))+'</span><span>Repères '+esc(t.n)+(S.sex==='D'?' (dames)':'')+'</span><span>SSS : '+esc(String(h.ss).replace('.',','))+'</span><span>Slope : '+esc(h.sl)+'</span><span><b>Hcp de jeu : '+P+'</b></span></div>')+
     '<div class="halves"><div class="scroll">'+(n>9?block(0,half,'Aller',false):block(0,n,'Total',false))+'</div>'+(n>9?'<div class="scroll">'+block(half,n,'Retour',true)+'</div>':'')+'</div>'+
     '<div class="boxes"><div><span>BRUT</span><b>'+(g===''?'–':g)+'</b></div><div><span>HCP</span><b>'+P+'</b></div><div><span>NET</span><b>'+(netT===''?'–':netT)+'</b></div><div><span>STABLEFORD BRUT</span><b>'+(sb===''?'–':sb)+'</b></div><div><span>STABLEFORD NET</span><b>'+(sn===''?'–':sn)+'</b></div></div>'+
     '<p class="foot">Les petits chiffres en haut des cases de score indiquent les coups reçus sur le trou. Carte indicative, non officielle.</p>';
@@ -395,6 +403,9 @@ $('#reset').onclick=()=>{hist.push(S.scores.slice());S.scores=Array(C().par.leng
 $('#idx').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v)){S.index=v;render()}});
 $('#setD').addEventListener('toggle',()=>{if(S){S.setOpen=$('#setD').open;save()}});
 $('#sH').onclick=()=>{S.sex='H';render()};
+$('#mI').onclick=()=>{S.mode='ind';render()};
+$('#mS').onclick=()=>{S.mode='scr';render();if(S.teamHcp==null)$('#thc').focus()};
+$('#thc').addEventListener('input',e=>{const v=parseInt(e.target.value,10);S.teamHcp=isNaN(v)?null:v;render()});
 $('#sD').onclick=()=>{S.sex='D';render()};
 $('#crs').onchange=e=>{S.cid=e.target.value;S.tee=0;render();renderEd()};
 $('#tee').onchange=e=>{S.tee=+e.target.value;render()};
