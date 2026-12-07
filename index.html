@@ -13,7 +13,7 @@
    COLOUR fairway green ground for the band, white card, flag yellow accent, tee colours as chips
    TYPE Barlow Condensed for figures and titles + Barlow for text
    LAYOUT results band, dictation field, then card (aller | retour side by side from 900px), settings and course editor below; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f2,#0c1610);--card:light-dark(#ffffff,#13211a);--ink:light-dark(#122018,#e8efe9);--mute:light-dark(#5b6b61,#9db0a3);--line:light-dark(#d9e1db,#26372d);--green:light-dark(#1d5c38,#1a4a2f);--green2:light-dark(#2f7d4f,#3f9a65);--flag:#f2c230;--bad:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f2,#0c1610);--card:light-dark(#ffffff,#13211a);--ink:light-dark(#122018,#e8efe9);--mute:light-dark(#5b6b61,#9db0a3);--line:light-dark(#d9e1db,#26372d);--green:light-dark(#1d5c38,#1a4a2f);--green2:light-dark(#2f7d4f,#3f9a65);--flag:#f2c230;--bi:light-dark(#d0342c,#ff7b72);--bo:light-dark(#2a6db5,#79b0f0);--db:light-dark(#17407a,#a9c8f5);--bad:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -68,10 +68,10 @@ tr.tot td{font-weight:700;background:color-mix(in srgb,var(--green2) 10%,var(--c
 .dots{color:var(--green2);letter-spacing:1px}
 .sc{width:44px;height:38px;padding:0;font:700 21px "Barlow Condensed",sans-serif;border-radius:6px;background:transparent;border:1px dashed var(--line)}
 .sc.f{border:1px solid transparent}
-.sc.b1{border:2px solid var(--green2);border-radius:50%}
-.sc.b2{border:2px solid var(--green2);border-radius:50%;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--green2)}
-.sc.k1{border:2px solid var(--ink);border-radius:2px}
-.sc.k2{border:2px solid var(--ink);border-radius:2px;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
+.sc.b1{border:2px solid var(--bi);border-radius:50%;color:var(--bi)}
+.sc.b2{background:#f2c230;color:#5a3d00;border:2px solid #b8860b;border-radius:50%;box-shadow:0 0 0 2px var(--card),0 0 0 4px #b8860b}
+.sc.k1{border:2px solid var(--bo);border-radius:2px;color:var(--bo)}
+.sc.k2{border:2px solid var(--db);border-radius:2px;color:var(--db);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--db)}
 .pts{color:var(--green2);font-weight:700}
 .pts.z{color:var(--bad)}
 h2{font-size:26px;line-height:1.05;margin:28px 0 10px}
@@ -125,6 +125,14 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 .sheet tr.dist td{background:#e9ebee}
 .sheet tr.scr td{height:clamp(44px,7vw,58px);position:relative;font:600 clamp(26px,4.6vw,38px)/1 Caveat,cursive;color:#3a3a3a}
 .sheet tr.scr td.lb{font:600 12px "Open Sans",sans-serif;color:#1b1b1b}
+.sheet .m{display:inline-flex;align-items:center;justify-content:center;width:clamp(21px,4.2vw,38px);height:clamp(21px,4.2vw,38px);font-size:clamp(19px,4vw,34px);line-height:1}
+.sheet .m.eg{background:#f2c230;border-radius:50%;outline:2px solid #b8860b;outline-offset:2px;color:#5a3d00}
+.sheet .m.bi{border:2px solid #d0342c;border-radius:50%;color:#d0342c}
+.sheet .m.bo{border:2px solid #2a6db5;color:#2a6db5}
+.sheet .m.db{border:2px solid #17407a;outline:2px solid #17407a;outline-offset:2px;color:#17407a}
+.sheet .lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:#333;align-items:center}
+.sheet .lg span{display:inline-flex;align-items:center;gap:6px}
+.sheet .lg .m{width:20px;height:20px;font:600 13px "Open Sans",sans-serif}
 .sheet tr.scr sup{position:absolute;top:3px;right:3px;font:400 11px "Open Sans",sans-serif;color:#333}
 .sheet tr.scr td.tot{font:600 clamp(16px,2.6vw,22px) "Open Sans",sans-serif;background:#eef0f2}
 .sheet td.gr{background:#eef0f2}
@@ -366,7 +374,7 @@ function renderPaper(){
     r+='<tr class="dist"><td class="lb">'+esc(t.n)+'</td>'+idx.map(i=>'<td>'+esc(dist(i)??'')+'</td>').join('')+tdT(sum(a,b,dist))+(withTot?tdT(sum(0,n,dist)):'')+'</tr>';
     r+='<tr><td class="lb">Hcp</td>'+idx.map(i=>'<td>'+c.si[i]+'</td>').join('')+'<td></td>'+(withTot?'<td></td>':'')+'</tr>';
     r+='<tr><td class="lb">Par</td>'+idx.map(i=>'<td>'+c.par[i]+'</td>').join('')+tdT(sum(a,b,i=>c.par[i]))+(withTot?tdT(sum(0,n,i=>c.par[i])):'')+'</tr>';
-    r+='<tr class="scr"><td class="lb">Score</td>'+idx.map(i=>{const g=recv(c.si[i],P,n);return '<td>'+(g>0?'<sup>'+g+'</sup>':g<0?'<sup>−'+(-g)+'</sup>':'')+(sc(i)??'')+'</td>'}).join('')+'<td class="tot">'+sum(a,b,sc)+'</td>'+(withTot?'<td class="tot">'+sum(0,n,sc)+'</td>':'')+'</tr>';
+    r+='<tr class="scr"><td class="lb">Score</td>'+idx.map(i=>{const g=recv(c.si[i],P,n);const v=sc(i),df=v==null?0:v-c.par[i],k=v==null?'':df<=-2?'eg':df===-1?'bi':df===1?'bo':df>=2?'db':'';return '<td>'+(g>0?'<sup>'+g+'</sup>':g<0?'<sup>−'+(-g)+'</sup>':'')+(v==null?'':k?'<span class="m '+k+'">'+v+'</span>':v)+'</td>'}).join('')+'<td class="tot">'+sum(a,b,sc)+'</td>'+(withTot?'<td class="tot">'+sum(0,n,sc)+'</td>':'')+'</tr>';
     r+='<tr class="pt"><td class="lb">Points</td>'+idx.map(i=>'<td>'+(pts(i)??'')+'</td>').join('')+'<td class="gr">'+sum(a,b,pts)+'</td>'+(withTot?'<td class="gr">'+sum(0,n,pts)+'</td>':'')+'</tr>';
     return r+'</tbody></table>';
   };
@@ -378,6 +386,7 @@ function renderPaper(){
     (isScr()?'<div class="who"><span><b>Équipe</b></span><span>Scramble</span><span>Repères '+esc(t.n)+'</span><span><b>Hcp de jeu : '+P+'</b></span></div>':'<div class="who"><span><b>Joueur</b></span><span>Index : '+esc(fmt(+S.index||0))+'</span><span>Repères '+esc(t.n)+(S.sex==='D'?' (dames)':'')+'</span><span>SSS : '+esc(String(h.ss).replace('.',','))+'</span><span>Slope : '+esc(h.sl)+'</span><span><b>Hcp de jeu : '+P+'</b></span></div>')+
     '<div class="halves"><div class="scroll">'+(n>9?block(0,half,'Aller',false):block(0,n,'Total',false))+'</div>'+(n>9?'<div class="scroll">'+block(half,n,'Retour',true)+'</div>':'')+'</div>'+
     '<div class="boxes"><div><span>BRUT</span><b>'+(g===''?'–':g)+'</b></div><div><span>HCP</span><b>'+P+'</b></div><div><span>NET</span><b>'+(netT===''?'–':netT)+'</b></div><div><span>STABLEFORD BRUT</span><b>'+(sb===''?'–':sb)+'</b></div><div><span>STABLEFORD NET</span><b>'+(sn===''?'–':sn)+'</b></div></div>'+
+    '<div class="lg"><span><i class="m eg">3</i>Eagle ou mieux</span><span><i class="m bi">3</i>Birdie</span><span>Par sans marque</span><span><i class="m bo">5</i>Bogey</span><span><i class="m db">6</i>Double bogey et plus</span></div>'+
     '<p class="foot">Les petits chiffres en haut des cases de score indiquent les coups reçus sur le trou. Carte indicative, non officielle.</p>';
 }
 const openP=()=>{renderPaper();$('#pp').classList.add('open');document.body.style.overflow='hidden';$('#closeP').focus()};
