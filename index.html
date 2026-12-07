@@ -29,7 +29,17 @@ h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;letter-spacing:-.01e
 .resbox{background:var(--green);color:#fff;border-radius:12px;padding:14px clamp(12px,2.5vw,20px) 16px;margin-top:18px}
 .resbox h2{margin:0 0 4px;color:#fff}
 .kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-@media(min-width:760px){.kp{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kp .info{grid-column:1/-1;background:none;border-radius:0;border-top:1px solid rgba(255,255,255,.3);padding:8px 0 0;margin-top:2px}
+.kp .info .h{font-size:14px;opacity:.85;margin-bottom:2px}
+.kp .info .r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kp .info .r div{padding:0 12px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.kp .info .r span{font-size:15px;opacity:.9}
+.kp .info .r b{font:700 30px/1.1 "Barlow Condensed",sans-serif}
+.kp .info .r small{font-size:14px;opacity:.85}
+.sheet .inf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px;align-items:baseline}
+.sheet .inf .h{grid-column:1/-1;font:600 12px "Open Sans",sans-serif;color:#555;margin-bottom:-4px}
+.sheet .inf div{text-align:center;font:400 13px "Open Sans",sans-serif;color:#333}
+.sheet .inf b{font:600 clamp(20px,3.6vw,26px) Caveat,cursive;color:#3a3a3a;margin-left:4px}
 .kp>div{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px}
 .kp .lab{font-size:14px;opacity:.9}
 .kp b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:700 clamp(34px,9vw,46px)/1.05 "Barlow Condensed",sans-serif;margin:2px 0}
@@ -79,6 +89,7 @@ tr.tot td{font-weight:700;background:color-mix(in srgb,var(--green2) 10%,var(--c
 .sc.b1{border:2px solid var(--bi);border-radius:50%;color:var(--bi)}
 .sc.b2{background:#f2c230;color:#5a3d00;border:2px solid #b8860b;border-radius:50%;box-shadow:0 0 0 2px var(--card),0 0 0 4px #b8860b}
 .sc.k1{border:2px solid var(--bo);border-radius:2px;color:var(--bo)}
+.sc.xx{color:var(--mute);text-decoration:line-through;border:2px dashed var(--mute);border-radius:4px}
 .sc.k2{border:2px solid var(--db);border-radius:2px;color:var(--db);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--db)}
 .pts{color:var(--green2);font-weight:700}
 .pts.z{color:var(--bad)}
@@ -146,6 +157,7 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 .sheet .m.eg{background:#f2c230;border:2px solid #b8860b;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4px #b8860b;color:#5a3d00}
 .sheet .m.bi{border:2px solid #d0342c;border-radius:50%;color:#d0342c}
 .sheet .m.bo{border:2px solid #2a6db5;color:#2a6db5}
+.sheet .m.xx{color:#5f5e5a;border:2px dashed #5f5e5a;border-radius:3px}
 .sheet .m.db{border:2px solid #17407a;box-shadow:0 0 0 2px #fff,0 0 0 4px #17407a;color:#17407a}
 .sheet .lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:#333;align-items:center}
 .sheet .lg span{display:inline-flex;align-items:center;gap:6px}
@@ -153,14 +165,23 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 .sheet tr.scr sup{position:absolute;top:3px;right:3px;font:400 11px "Open Sans",sans-serif;color:#333}
 .sheet tr.scr td.tot{font:600 clamp(16px,2.6vw,22px) "Open Sans",sans-serif;background:#eef0f2}
 .sheet td.gr{background:#eef0f2}
+.sheet tr.mx td{color:#555;font-size:clamp(11px,1.7vw,14px)}
 .sheet tr.pt td{color:#1d5c38;font-weight:600}
-.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.2em,1fr));gap:8px;margin-top:12px}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .boxes div{border:1.5px solid #333;padding:6px 8px;text-align:center}
 .boxes span{display:block;font:600 12px "Open Sans",sans-serif}
 .boxes b{font:600 clamp(26px,5vw,36px)/1.1 Caveat,cursive;color:#3a3a3a}
 .sheet .foot{font-size:12px;color:#555;margin-top:10px}
 .setup{padding:12px max(4vw,16px) 0}
 .set .scr{display:none}
+.set .smx{display:none;grid-column:1/-1}
+.set.isSm .smx{display:block}
+.smr{display:flex;flex-wrap:wrap;gap:8px 18px}
+.smr span{display:flex;align-items:center;gap:6px}
+.smr label{margin:0;color:var(--ink);font-size:15px;white-space:nowrap}
+.smr input{width:4.2em}
+.smr output{color:var(--mute);font-size:14px;white-space:nowrap}
+.kp>div.on{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px var(--flag)}
 .set.isScr .scr{display:block}
 .set.isScr .ind{display:none}
 .setup details{margin-top:0}
@@ -180,12 +201,17 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 <section class="setup"><div class="wrap">
   <details id="setD" open><summary id="setS">Joueur et parcours</summary>
   <div class="set">
-    <div><label>Formule</label><div class="seg"><button id="mI" type="button">Individuel</button><button id="mS" type="button">Scramble</button></div></div>
+    <div><label>Jeu</label><div class="seg"><button id="mI" type="button">Individuel</button><button id="mS" type="button">Scramble</button></div></div>
     <div class="ind"><label for="idx">Index</label><input id="idx" type="number" step="0.1" min="-10" max="54" inputmode="decimal"></div>
     <div class="scr"><label for="thc">HCP de jeu de l’équipe</label><input id="thc" type="number" step="1" min="-10" max="72" inputmode="numeric"></div>
     <div class="ind"><label>Repères</label><div class="seg"><button id="sH" type="button">Hommes</button><button id="sD" type="button">Dames</button></div></div>
     <div><label for="crs">Parcours</label><select id="crs"></select></div>
     <div><label for="tee">Départ</label><select id="tee"></select></div>
+    <div><label for="form">Formule de calcul</label><select id="form"><option value="sp">Stroke play</option><option value="sf">Stableford</option><option value="sm">Score max</option></select></div>
+    <div class="smx"><label>Score max fixé par le comité</label><div class="smr">
+      <span><label for="sm3">Par 3 +</label><input id="sm3" type="number" min="1" max="9" inputmode="numeric"><output id="o3"></output></span>
+      <span><label for="sm4">Par 4 +</label><input id="sm4" type="number" min="1" max="9" inputmode="numeric"><output id="o4"></output></span>
+      <span><label for="sm5">Par 5 +</label><input id="sm5" type="number" min="1" max="9" inputmode="numeric"><output id="o5"></output></span></div></div>
     <div class="calc" id="calc"></div>
   </div></details>
 </div></section>
@@ -198,7 +224,7 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
   </form>
   <div id="listen" aria-live="polite">Écoute en cours : enchaîne tes scores, touche le micro pour arrêter.</div>
   <div class="fb" id="fb"></div>
-  <div class="tip" id="tip">Touche le micro une fois puis enchaîne : « 454 », « 536 »… « Trou 7 : 6 » corrige un trou. Sans bouton micro, utilise celui du clavier.</div>
+  <div class="tip" id="tip">Touche le micro une fois puis enchaîne : « 454 », « 536 »… « 0 » ou « relevé » = croix. « Trou 7 : 6 » corrige un trou. Sans bouton micro, utilise celui du clavier.</div>
 </div></div>
 
 <main><div class="wrap">
@@ -240,24 +266,26 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 <script>
 {
 // ---------- PURE ----------
-const UNITS={zero:0,un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,vingt:20,vingts:20,trente:30,quarante:40,cinquante:50,soixante:60};
+const UNITS={zero:0,'zéro':0,un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,vingt:20,vingts:20,trente:30,quarante:40,cinquante:50,soixante:60};
 function wordsToDigits(txt){
-  const toks=txt.toLowerCase().replace(/[-–]/g,' ').split(/(\s+|[,;.:=])/);
-  let out=[],run=null;
+  const toks=txt.toLowerCase().replace(/[-–]/g,' ').replace(/(^|[\s,;.:=])(relev[ée]e?s?|ramass[ée]e?s?)(?=$|[\s,;.:=])/g,'$1 0 ').split(/(\s+|[,;.:=])/);
+  let out=[],run=null,last=null;
   const flush=()=>{if(run){out.push(String(run.t+run.c));run=null}};
   for(let i=0;i<toks.length;i++){
     const w=toks[i];
     if(/^\s+$/.test(w)){if(!run)out.push(w);continue}
     if(w==='et'&&run){continue}
     if(w in UNITS||w==='cent'||w==='cents'||w==='mille'){
-      run=run||{t:0,c:0};
+      if(w==='zero'||w==='zéro'){flush();out.push(' 0 ');last=null;continue}
+      if(run&&w in UNITS&&UNITS[w]<10&&last!=null&&last<10){flush();out.push(' ')}
+      run=run||{t:0,c:0};last=w in UNITS?UNITS[w]:100;
       if(w==='cent'||w==='cents'){run.c=(run.c%100||1)*100+(run.c-run.c%100)}
       else if(w==='mille'){run.t+=(run.c||1)*1000;run.c=0}
       else if((w==='vingt'||w==='vingts')&&run.c%100>=2&&run.c%100<=9){const r=run.c%100;run.c=run.c-r+r*20}
       else run.c+=UNITS[w];
       continue;
     }
-    flush();out.push(w);
+    flush();last=null;out.push(w);
   }
   flush();
   return out.join('').replace(/\s+/g,' ').trim();
@@ -267,7 +295,6 @@ function expand(tok){
   for(let i=0;i<tok.length;i++){
     const c=tok[i];
     if(c==='1'&&tok[i+1]==='0'){r.push(10);i++}
-    else if(c==='0')bad=true;
     else r.push(+c);
   }
   return {r,bad};
@@ -275,16 +302,20 @@ function expand(tok){
 function parse(txt,n){
   const t=wordsToDigits(txt);
   const m=t.match(/^\s*(?:trou|t)\s*(\d{1,2})\s*[:=,]?\s*(?:score\s*)?(\d{1,2})\s*$/i);
-  if(m){const h=+m[1],v=+m[2];if(h<1||h>n||v<1||v>20)return{err:'Trou ou score hors limites : '+t};return{set:[[h-1,v]],t}}
+  if(m){const h=+m[1],v=+m[2];if(h<1||h>n||v>20)return{err:'Trou ou score hors limites : '+t};return{set:[[h-1,v]],t}}
   const toks=t.match(/\d+/g);
   if(!toks)return{err:'Aucun chiffre compris dans « '+txt+' »'};
   let vals=[],bad=false;
   for(const k of toks){const e=expand(k);vals=vals.concat(e.r);bad=bad||e.bad}
-  if(bad)return{err:'Un 0 isolé n’est pas un score : '+t};
   return{seq:vals,t};
 }
 function playing(idx,slope,sss,par){const raw=idx*slope/113+(sss-par);return{raw,v:Math.round(raw)}}
 function recv(si,P,n){if(P>=0)return Math.floor(P/n)+(si<=P%n?1:0);const q=-P;return-(Math.floor(q/n)+(si>n-q%n?1:0))}
+function maxOf(par,off){const o=off||{};const k=Math.min(Math.max(par,3),5);return par+(+o[k]||4)}
+function hole(v,par,r,fx){if(v==null)return null;const x=v===0,sm=fx&&fx.form==='sm',mx=maxOf(par,fx&&fx.off);
+  const eff=sm?(x?mx:Math.min(v,mx)):(x?par+2+r:v);
+  return{x,eff,cap:sm&&!x&&v>mx,mx,sb:x?0:Math.max(0,2+par-v),sn:x?0:Math.max(0,2+par+r-v),d:eff-par}}
+const showV=v=>v===0?'X':v;
 // ---------- END PURE ----------
 
 const BOURGES={id:'bourges',name:'Bourges',par:[4,4,5,4,3,5,3,5,3,4,4,3,5,3,4,4,5,4],si:[15,5,1,3,7,17,11,13,9,2,12,8,14,4,10,18,16,6],tees:[
@@ -314,6 +345,10 @@ const C=()=>S.courses.find(c=>c.id===S.cid)||S.courses[0];
 const T=()=>C().tees[S.tee]||C().tees[0];
 const CE=()=>{const c=C(),t=T();return (t.par&&t.par.length===c.par.length)||(t.si&&t.si.length===c.si.length)?Object.assign({},c,{par:t.par&&t.par.length===c.par.length?t.par:c.par,si:t.si&&t.si.length===c.si.length?t.si:c.si}):c};
 const isScr=()=>S.mode==='scr';
+const FX=()=>({form:isScr()?(S.formScr==='sf'?'sf':'sp'):(S.form||'sf'),off:S.smax||{3:4,4:4,5:4}});
+const FNAME={sp:'Stroke play',sf:'Stableford',sm:'Score max'};
+const smTxt=()=>{const o=FX().off;return 'par 3 : '+(3+(+o[3]||4))+' · par 4 : '+(4+(+o[4]||4))+' · par 5 : '+(5+(+o[5]||4))};
+const xTxt=()=>{const f=FX().form;return f==='sm'?'compte le score max du trou':f==='sf'?'0 point':'compte double bogey net (balle relevée, non valable en stroke play)'};
 function hcp(){const c=CE(),t=T(),par=c.par.reduce((a,b)=>a+b,0),sl=S.sex==='H'?t.sh:t.sd,ss=S.sex==='H'?t.rh:t.rd;if(isScr()){const v=Math.round(+S.teamHcp||0);return{raw:v,v,sl,ss,par,scr:true}}return Object.assign(playing(+S.index||0,sl,ss,par),{sl,ss,par})}
 
 function render(flash){
@@ -324,40 +359,42 @@ function render(flash){
   const row=i=>{
     const r=recv(c.si[i],P,n),v=S.scores[i];
     let cls='sc',pts='';
-    if(v!=null){pl++;brut+=v;parP+=c.par[i];cr+=r;const d=v-c.par[i];cls+=' f'+(d<=-2?' b2':d===-1?' b1':d===1?' k1':d>=2?' k2':'');const p=Math.max(0,2+c.par[i]+r-v);st+=p;pts='<span class="pts'+(p?'':' z')+'">'+p+'</span>'}
+    if(v!=null){const o=hole(v,c.par[i],r,FX());pl++;brut+=o.eff;parP+=c.par[i];cr+=r;const d=o.d;cls+=' f'+(o.x?' xx':d<=-2?' b2':d===-1?' b1':d===1?' k1':d>=2?' k2':'');const p=o.sn;st+=p;pts='<span class="pts'+(p?'':' z')+'">'+p+'</span>'}
     const dots=r>0?'•'.repeat(Math.min(r,3))+(r>3?'+':''):r<0?'−'+(-r):'';
     const dist=t.d&&t.d[i]?'<small>'+esc(t.d[i])+' m</small>':'';
-    return '<tr class="'+(i===next?'next':'')+(flash&&flash.includes(i)?' flash':'')+'"><td class="h">'+(i+1)+dist+'</td><td>'+c.par[i]+'</td><td>'+c.si[i]+'</td><td class="dots">'+dots+'</td><td><button class="'+cls+'" data-h="'+i+'" aria-label="Score du trou '+(i+1)+'">'+(v??'')+'</button></td><td>'+pts+'</td></tr>';
+    return '<tr class="'+(i===next?'next':'')+(flash&&flash.includes(i)?' flash':'')+'"><td class="h">'+(i+1)+dist+'</td><td>'+c.par[i]+'</td><td>'+c.si[i]+'</td><td class="dots">'+dots+'</td><td><button class="'+cls+'" data-h="'+i+'" aria-label="Score du trou '+(i+1)+'">'+(v==null?'':showV(v))+'</button></td><td>'+pts+'</td></tr>';
   };
-  const part=(a,b,lab)=>{let s=0,p=0,q=0,k=0;for(let i=a;i<b;i++){p+=c.par[i];if(S.scores[i]!=null){s+=S.scores[i];k++;q+=Math.max(0,2+c.par[i]+recv(c.si[i],P,n)-S.scores[i])}}
+  const part=(a,b,lab)=>{let s=0,p=0,q=0,k=0;for(let i=a;i<b;i++){p+=c.par[i];if(S.scores[i]!=null){const o=hole(S.scores[i],c.par[i],recv(c.si[i],P,n),FX());s+=o.eff;k++;q+=o.sn}}
     let h='<table><thead><tr><th>Trou</th><th>Par</th><th>Hcp</th><th>Reçus</th><th>Score</th><th>Pts</th></tr></thead><tbody>';
     for(let i=a;i<b;i++)h+=row(i);
     return h+'<tr class="tot"><td class="h">'+lab+'</td><td>'+p+'</td><td></td><td></td><td>'+(k?s:'–')+'</td><td>'+(k?q:'–')+'</td></tr></tbody></table>'};
   $('#card').innerHTML=n>9?part(0,9,'Aller')+part(9,n,'Retour'):part(0,n,'Total');
-  const seg=(a,b)=>{const o={k:0,b:0,n:0,par:0,sb:0,sn:0};for(let i=a;i<b;i++){const v=S.scores[i];if(v==null)continue;const r=recv(c.si[i],P,n);o.k++;o.b+=v;o.n+=v-r;o.par+=c.par[i];o.sb+=Math.max(0,2+c.par[i]-v);o.sn+=Math.max(0,2+c.par[i]+r-v)}return o};
+  const seg=(a,b)=>{const o={k:0,b:0,n:0,par:0,sb:0,sn:0,x:0};for(let i=a;i<b;i++){const v=S.scores[i];if(v==null)continue;const r=recv(c.si[i],P,n),h=hole(v,c.par[i],r,FX());o.k++;o.b+=h.eff;o.n+=h.eff-r;o.par+=c.par[i];o.sb+=h.sb;o.sn+=h.sn;if(h.x)o.x++}return o};
   const half=n>9?Math.ceil(n/2):n;
   const segs=n>9?[seg(0,half),seg(half,n),seg(0,n)]:[null,null,seg(0,n)];
   const tot=segs[2],al=segs[0],re=segs[1];
   const pill=d=>'<span class="pl '+(d>0?'up':d<0?'dn':'eq')+'">'+rel(d)+'</span>';
   const ar=f=>n>9&&tot.k?'<div class="ar">Aller '+(al.k?f(al):'–')+' · Retour '+(re.k?f(re):'–')+'</div>':'';
+  const fm=FX().form;
   const tile=(lab,v,extra,cls,f)=>'<div><div class="lab">'+lab+'</div><b class="'+(tot.k?cls:'e')+'">'+(tot.k?v:'–')+(tot.k&&extra?extra:'')+'</b>'+ar(f)+'</div>';
+  const stLab=fm==='sm'?'Score max':'Stroke play';
+  $('#resT').textContent=isScr()?'Résultat de l’équipe':'Résultats';
   $('#kp').innerHTML=
-    tile('Stroke play brut',tot.b,pill(tot.b-tot.par),'',o=>o.b)+
-    tile('Stroke play net',tot.n,pill(tot.n-tot.par),'',o=>o.n)+
-    tile('Stableford brut',tot.sb,'','',o=>o.sb)+
-    tile('Stableford net',tot.sn,'','y',o=>o.sn);
-  const cats=[['Eagles ou mieux','#f2c230','#5a3d00',d=>d<=-2],['Birdies','#d0342c','#fff',d=>d===-1],['Pars','#f1efe8','#2c2c2a',d=>d===0],['Bogeys','#85b7eb','#042c53',d=>d===1],['Doubles et +','#17407a','#fff',d=>d>=2]];
-  const diffs=S.scores.map((v,i)=>v==null?null:v-c.par[i]);
+    (fm==='sf'
+      ?tile('Stableford brut',tot.sb,'','',o=>o.sb)+tile('Stableford net',tot.sn,'','y',o=>o.sn)+(tot.k?'<div class="info"><div class="h">Pour info, en stroke play</div><div class="r"><div><span>Brut</span><b>'+tot.b+'</b><small>'+rel(tot.b-tot.par)+'</small></div><div><span>Net</span><b>'+tot.n+'</b><small>'+rel(tot.n-tot.par)+'</small></div></div></div>':'')
+      :tile(stLab+' brut',tot.b,pill(tot.b-tot.par),'',o=>o.b)+tile(stLab+' net',tot.n,pill(tot.n-tot.par),'y',o=>o.n)+(tot.k?'<div class="info"><div class="h">Pour info, en Stableford</div><div class="r"><div><span>Brut</span><b>'+tot.sb+'</b><small>pts</small></div><div><span>Net</span><b>'+tot.sn+'</b><small>pts</small></div></div></div>':''));
+  const cats=[['Eagles ou mieux','#f2c230','#5a3d00',d=>d<=-2],['Birdies','#d0342c','#fff',d=>d===-1],['Pars','#f1efe8','#2c2c2a',d=>d===0],['Bogeys','#85b7eb','#042c53',d=>d===1],['Doubles et +','#17407a','#fff',d=>d>=2&&d<90],['Croix','#5f5e5a','#fff',d=>d>=90]];
+  const diffs=S.scores.map((v,i)=>v==null?null:v===0?99:v-c.par[i]);
   const played=diffs.filter(d=>d!=null);
   if(played.length){
     const cnt=cats.map(k=>played.filter(k[3]).length);
     let bi=-1,wi=-1;diffs.forEach((d,i)=>{if(d==null)return;if(bi<0||d<diffs[bi])bi=i;if(wi<0||d>diffs[wi])wi=i});
-    const nm=d=>d<=-3?'albatros':d===-2?'eagle':d===-1?'birdie':d===0?'par':d===1?'bogey':d===2?'double bogey':d===3?'triple bogey':'+'+d;
+    const nm=d=>d>=90?'croix':d<=-3?'albatros':d===-2?'eagle':d===-1?'birdie':d===0?'par':d===1?'bogey':d===2?'double bogey':d===3?'triple bogey':'+'+d;
     $('#dist').innerHTML='<div class="bar" role="img" aria-label="Répartition des scores">'+cats.map((k,j)=>cnt[j]?'<i style="flex:'+cnt[j]+';background:'+k[1]+';color:'+k[2]+'">'+cnt[j]+'</i>':'').join('')+'</div>'+
       '<div class="lg">'+cats.map((k,j)=>cnt[j]?'<span><i style="background:'+k[1]+'"></i>'+k[0]+' '+cnt[j]+'</span>':'').join('')+'</div>'+
       (played.length>1&&diffs[bi]!==diffs[wi]?'<div class="bw">Meilleur trou : '+(bi+1)+' ('+nm(diffs[bi])+') · Trou à revoir : '+(wi+1)+' ('+nm(diffs[wi])+')</div>':'');
   }else $('#dist').innerHTML='';
-  $('#rnote').textContent='Handicap de jeu '+P+(pl&&pl<n?' · '+pl+' trous joués sur '+n:'')+' · Stableford : 2 pts au par, net avec tes coups reçus.';
+  $('#rnote').textContent='Formule : '+FNAME[fm]+(fm==='sm'?' ('+smTxt()+')':'')+(tot.x?' · '+tot.x+' croix : '+xTxt():'')+' · Handicap de jeu '+P+(pl&&pl<n?' · '+pl+' trous joués sur '+n:'')+'.';
   $('#meta').innerHTML=esc(c.name)+' · <span class="chip" style="background:'+esc(t.c||'#ccc')+'"></span>'+esc(t.n)+(isScr()?' · scramble · HCP '+esc(hcp().v):' · index '+esc(fmt(+S.index||0)));
   $('#sample').textContent=isSample?'Partie d’exemple : touche « Nouvelle partie » pour commencer la tienne.':'';
   renderSet();save();
@@ -366,6 +403,8 @@ function render(flash){
 function renderSet(){
   const c=C(),h=hcp();
   const ae=document.activeElement;if(ae!==$('#idx'))$('#idx').value=S.index;if(ae!==$('#thc'))$('#thc').value=S.teamHcp??'';
+  const fx=FX();$('#form').querySelector('[value=sm]').hidden=isScr();$('#form').querySelector('[value=sm]').disabled=isScr();$('#form').value=fx.form;[3,4,5].forEach(k=>{if(document.activeElement!==$('#sm'+k))$('#sm'+k).value=+fx.off[k]||4;$('#o'+k).textContent='= '+(k+(+fx.off[k]||4))});
+  document.querySelector('.set').classList.toggle('isSm',fx.form==='sm');
   $('#mI').setAttribute('aria-pressed',!isScr());$('#mS').setAttribute('aria-pressed',isScr());
   document.querySelector('.set').classList.toggle('isScr',isScr());
   $('#sH').setAttribute('aria-pressed',S.sex==='H');$('#sD').setAttribute('aria-pressed',S.sex==='D');
@@ -383,13 +422,13 @@ function apply(txt){
   if(isSample){S.scores=Array(n).fill(null);isSample=false}
   hist.push(S.scores.slice());
   const ch=[];
-  if(r.set){for(const[h,v]of r.set){S.scores[h]=v;ch.push(h)}fb('Trou '+(ch[0]+1)+' : '+S.scores[ch[0]]+' ✔',false,true)}
+  if(r.set){for(const[h,v]of r.set){S.scores[h]=v;ch.push(h)}fb('Trou '+(ch[0]+1)+' : '+showV(S.scores[ch[0]])+' ✔',false,true)}
   else{
     let i=S.scores.findIndex(v=>v==null);
     if(i<0){hist.pop();fb('La carte est complète. Corrige un trou en le touchant ou dis « trou 7 : 6 ».',true);return}
     const drop=[];
     for(const v of r.seq){if(i>=n){drop.push(v);continue}S.scores[i]=v;ch.push(i);i++;while(i<n&&S.scores[i]!=null)i++}
-    fb((ch.length>1?'Trous '+(ch[0]+1)+'–'+(ch[ch.length-1]+1):'Trou '+(ch[0]+1))+' : '+r.seq.slice(0,ch.length).join(' ')+' ✔'+(drop.length?' (ignoré : '+drop.join(' ')+')':''),false,true);
+    fb((ch.length>1?'Trous '+(ch[0]+1)+'–'+(ch[ch.length-1]+1):'Trou '+(ch[0]+1))+' : '+r.seq.slice(0,ch.length).map(showV).join(' ')+' ✔'+(drop.length?' (ignoré : '+drop.map(showV).join(' ')+')':''),false,true);
   }
   render(ch);
   $('#say').value='';
@@ -400,8 +439,9 @@ function doUndo(){if(!hist.length){fb('Rien à annuler.',true);return}S.scores=h
 function renderPaper(){
   const c=CE(),t=T(),n=c.par.length,h=hcp(),P=h.v,half=n>9?Math.ceil(n/2):n;
   const sum=(a,b,f)=>{let s=0,k=0;for(let i=a;i<b;i++){const v=f(i);if(v!=null){s+=v;k++}}return k?s:''};
-  const sc=i=>S.scores[i];
-  const pts=i=>sc(i)==null?null:Math.max(0,2+c.par[i]+recv(c.si[i],P,n)-sc(i));
+  const H=i=>hole(S.scores[i],c.par[i],recv(c.si[i],P,n),FX());
+  const sc=i=>{const o=H(i);return o?o.eff:null};
+  const pts=i=>{const o=H(i);return o?o.sn:null};
   const dist=i=>t.d&&t.d[i]?t.d[i]:null;
   const block=(a,b,lab,withTot)=>{
     const idx=Array.from({length:b-a},(_,k)=>a+k);
@@ -410,19 +450,23 @@ function renderPaper(){
     r+='<tr class="dist"><td class="lb">'+esc(t.n)+'</td>'+idx.map(i=>'<td>'+esc(dist(i)??'')+'</td>').join('')+tdT(sum(a,b,dist))+(withTot?tdT(sum(0,n,dist)):'')+'</tr>';
     r+='<tr><td class="lb">Hcp</td>'+idx.map(i=>'<td>'+c.si[i]+'</td>').join('')+'<td></td>'+(withTot?'<td></td>':'')+'</tr>';
     r+='<tr><td class="lb">Par</td>'+idx.map(i=>'<td>'+c.par[i]+'</td>').join('')+tdT(sum(a,b,i=>c.par[i]))+(withTot?tdT(sum(0,n,i=>c.par[i])):'')+'</tr>';
-    r+='<tr class="scr"><td class="lb">Score</td>'+idx.map(i=>{const g=recv(c.si[i],P,n);const v=sc(i),df=v==null?0:v-c.par[i],k=v==null?'':df<=-2?'eg':df===-1?'bi':df===1?'bo':df>=2?'db':'';return '<td>'+(g>0?'<sup>'+g+'</sup>':g<0?'<sup>−'+(-g)+'</sup>':'')+(v==null?'':k?'<span class="m '+k+'">'+v+'</span>':v)+'</td>'}).join('')+'<td class="tot">'+sum(a,b,sc)+'</td>'+(withTot?'<td class="tot">'+sum(0,n,sc)+'</td>':'')+'</tr>';
+    if(FX().form==='sm')r+='<tr class="mx"><td class="lb">Max</td>'+idx.map(i=>'<td>'+maxOf(c.par[i],FX().off)+'</td>').join('')+'<td></td>'+(withTot?'<td></td>':'')+'</tr>';
+    r+='<tr class="scr"><td class="lb">Score</td>'+idx.map(i=>{const g=recv(c.si[i],P,n);const raw=S.scores[i],o=H(i),v=raw==null?null:showV(raw),df=o?o.d:0,k=raw==null?'':o.x?'xx':df<=-2?'eg':df===-1?'bi':df===1?'bo':df>=2?'db':'';return '<td>'+(g>0?'<sup>'+g+'</sup>':g<0?'<sup>−'+(-g)+'</sup>':'')+(v==null?'':k?'<span class="m '+k+'">'+v+'</span>':v)+'</td>'}).join('')+'<td class="tot">'+sum(a,b,sc)+'</td>'+(withTot?'<td class="tot">'+sum(0,n,sc)+'</td>':'')+'</tr>';
     r+='<tr class="pt"><td class="lb">Points</td>'+idx.map(i=>'<td>'+(pts(i)??'')+'</td>').join('')+'<td class="gr">'+sum(a,b,pts)+'</td>'+(withTot?'<td class="gr">'+sum(0,n,pts)+'</td>':'')+'</tr>';
     return r+'</tbody></table>';
   };
   const g=sum(0,n,sc),played=S.scores.filter(v=>v!=null).length;
   const netT=played?g-sum(0,n,i=>sc(i)==null?null:recv(c.si[i],P,n)):'';
-  const sb=sum(0,n,i=>sc(i)==null?null:Math.max(0,2+c.par[i]-sc(i))),sn=sum(0,n,pts);
+  const sb=sum(0,n,i=>{const o=H(i);return o?o.sb:null}),sn=sum(0,n,pts),nx=S.scores.filter(v=>v===0).length;
   const d=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
   $('#sheet').innerHTML='<h3>CARTE DE SCORE</h3><div class="sub">'+esc(c.name)+' · '+esc(d)+'</div>'+
-    (isScr()?'<div class="who"><span><b>Équipe</b></span><span>Scramble</span><span>Repères '+esc(t.n)+'</span><span><b>Hcp de jeu : '+P+'</b></span></div>':'<div class="who"><span><b>Joueur</b></span><span>Index : '+esc(fmt(+S.index||0))+'</span><span>Repères '+esc(t.n)+(S.sex==='D'?' (dames)':'')+'</span><span>SSS : '+esc(String(h.ss).replace('.',','))+'</span><span>Slope : '+esc(h.sl)+'</span><span><b>Hcp de jeu : '+P+'</b></span></div>')+
+    (isScr()?'<div class="who"><span><b>Équipe</b></span><span>Scramble</span><span>Repères '+esc(t.n)+'</span><span><b>Hcp de jeu : '+P+'</b></span><span>Formule : '+FNAME[FX().form]+'</span></div>':'<div class="who"><span><b>Joueur</b></span><span>Index : '+esc(fmt(+S.index||0))+'</span><span>Repères '+esc(t.n)+(S.sex==='D'?' (dames)':'')+'</span><span>SSS : '+esc(String(h.ss).replace('.',','))+'</span><span>Slope : '+esc(h.sl)+'</span><span><b>Hcp de jeu : '+P+'</b></span><span>Formule : '+FNAME[FX().form]+'</span></div>')+
     '<div class="halves"><div class="scroll">'+(n>9?block(0,half,'Aller',false):block(0,n,'Total',false))+'</div>'+(n>9?'<div class="scroll">'+block(half,n,'Retour',true)+'</div>':'')+'</div>'+
-    '<div class="boxes"><div><span>BRUT</span><b>'+(g===''?'–':g)+'</b></div><div><span>HCP</span><b>'+P+'</b></div><div><span>NET</span><b>'+(netT===''?'–':netT)+'</b></div><div><span>STABLEFORD BRUT</span><b>'+(sb===''?'–':sb)+'</b></div><div><span>STABLEFORD NET</span><b>'+(sn===''?'–':sn)+'</b></div></div>'+
-    '<div class="lg"><span><i class="m eg">3</i>Eagle ou mieux</span><span><i class="m bi">3</i>Birdie</span><span>Par sans marque</span><span><i class="m bo">5</i>Bogey</span><span><i class="m db">6</i>Double bogey et plus</span></div>'+
+    (()=>{const f=FX().form,dash=v=>v===''?'–':v,lb=f==='sm'?'SCORE MAX':'STROKE PLAY';
+      const main=f==='sf'?[['STABLEFORD BRUT',sb],['STABLEFORD NET',sn]]:[[lb+' BRUT',g],[lb+' NET',netT]];
+      const info=f==='sf'?['Pour info, en stroke play',dash(g),dash(netT),'']:['Pour info, en Stableford',dash(sb),dash(sn),' pts'];
+      return '<div class="boxes"><div><span>'+main[0][0]+'</span><b>'+dash(main[0][1])+'</b></div><div><span>HCP</span><b>'+P+'</b></div><div><span>'+main[1][0]+'</span><b>'+dash(main[1][1])+'</b></div></div>'+(played?'<div class="inf"><div class="h">'+info[0]+'</div><div>Brut<b>'+info[1]+'</b>'+info[3]+'</div><div></div><div>Net<b>'+info[2]+'</b>'+info[3]+'</div></div>':'')})()+
+    '<div class="lg"><span><i class="m eg">3</i>Eagle ou mieux</span><span><i class="m bi">3</i>Birdie</span><span>Par sans marque</span><span><i class="m bo">5</i>Bogey</span><span><i class="m db">6</i>Double bogey et plus</span><span><i class="m xx">X</i>Croix : '+esc(xTxt())+'</span></div>'+
     '<p class="foot">Les petits chiffres en haut des cases de score indiquent les coups reçus sur le trou. Carte indicative, non officielle.</p>';
 }
 const openP=()=>{renderPaper();$('#pp').classList.add('open');document.body.style.overflow='hidden';$('#closeP').focus()};
@@ -434,9 +478,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pp').classList.
 let h2c=null,prevUrl=null;
 const loadH2C=()=>h2c||(h2c=new Promise((ok,ko)=>{if(window.html2canvas)return ok(window.html2canvas);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>window.html2canvas?ok(window.html2canvas):ko(new Error('lib'));sc.onerror=()=>{h2c=null;ko(new Error('lib'))};document.head.appendChild(sc)}));
 function summary(){const c=CE(),t=T(),n=c.par.length,P=hcp().v,half=n>9?Math.ceil(n/2):n;let b=0,ne=0,st=0,a=0,r=0,k=0;
-  for(let i=0;i<n;i++){const v=S.scores[i];if(v==null)continue;k++;const g=recv(c.si[i],P,n);b+=v;ne+=v-g;st+=Math.max(0,2+c.par[i]+g-v);if(i<half)a+=v;else r+=v}
+  for(let i=0;i<n;i++){const v=S.scores[i];if(v==null)continue;k++;const g=recv(c.si[i],P,n),o=hole(v,c.par[i],g,FX());b+=o.eff;ne+=o.eff-g;st+=o.sn;if(i<half)a+=o.eff;else r+=o.eff}
   const d=new Date().toLocaleDateString('fr-FR');
-  return c.name+' – repères '+t.n+' – '+d+(isScr()?' – scramble':'')+'\n'+(k?'Brut '+b+(n>9?' ('+a+' / '+r+')':'')+' · Net '+ne+' · Stableford '+st+' pts'+(k<n?' ('+k+' trous)':''):'Carte vierge')}
+  return c.name+' – repères '+t.n+' – '+d+(isScr()?' – scramble':'')+' – '+FNAME[FX().form]+'\n'+(k?(FX().form==='sf'?'Stableford '+st+' pts · pour info brut '+b+' · net '+ne:(FX().form==='sm'?'Score max brut ':'Brut ')+b+(n>9?' ('+a+' / '+r+')':'')+' · Net '+ne+' · pour info Stableford '+st+' pts')+(k<n?' ('+k+' trous)':''):'Carte vierge')}
 async function shareCard(){
   const btn=$('#shareP'),lab=btn.textContent;btn.disabled=true;btn.textContent='Préparation…';
   try{
@@ -465,11 +509,11 @@ $('#prevX').onclick=()=>$('#prev').classList.remove('open');
 
 // dialog
 let cur=-1;
-$('#pad').innerHTML=Array.from({length:15},(_,i)=>'<button type="button" data-v="'+(i+1)+'">'+(i+1)+'</button>').join('');
+$('#pad').innerHTML=Array.from({length:14},(_,i)=>'<button type="button" data-v="'+(i+1)+'">'+(i+1)+'</button>').join('')+'<button type="button" data-v="0" aria-label="Croix, balle relevée">X</button>';
 function openD(i){cur=i;const c=CE();$('#dlgT').textContent='Trou '+(i+1)+' · par '+c.par[i];$('#dlg').classList.add('open');$('#pad button').focus()}
 function closeD(){$('#dlg').classList.remove('open');cur=-1}
 $('#card').addEventListener('click',e=>{const b=e.target.closest('.sc');if(b)openD(+b.dataset.h)});
-$('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur<0)return;if(isSample){S.scores=Array(C().par.length).fill(null);isSample=false}hist.push(S.scores.slice());S.scores[cur]=+b.dataset.v;const h=cur;closeD();fb('Trou '+(h+1)+' : '+S.scores[h]+' ✔',false,true);render([h])});
+$('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur<0)return;if(isSample){S.scores=Array(C().par.length).fill(null);isSample=false}hist.push(S.scores.slice());S.scores[cur]=+b.dataset.v;const h=cur;closeD();fb('Trou '+(h+1)+' : '+showV(S.scores[h])+' ✔',false,true);render([h])});
 $('#dClr').onclick=()=>{if(cur<0)return;hist.push(S.scores.slice());S.scores[cur]=null;closeD();render()};
 $('#dX').onclick=closeD;
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeD()});
@@ -487,6 +531,8 @@ $('#thc').addEventListener('input',e=>{const v=parseInt(e.target.value,10);S.tea
 $('#sD').onclick=()=>{S.sex='D';render()};
 $('#crs').onchange=e=>{S.cid=e.target.value;S.tee=0;render();renderEd()};
 $('#tee').onchange=e=>{S.tee=+e.target.value;render()};
+$('#form').onchange=e=>{if(isScr())S.formScr=e.target.value;else S.form=e.target.value;render()};
+[3,4,5].forEach(k=>$('#sm'+k).addEventListener('input',e=>{const v=parseInt(e.target.value,10);if(v>=1&&v<=9){S.smax=Object.assign({3:4,4:4,5:4},S.smax||{},{[k]:v});render()}}));
 
 // speech (only where the browser allows it)
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
