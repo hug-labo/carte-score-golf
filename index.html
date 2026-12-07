@@ -312,11 +312,12 @@ function migrate(){if((S.dataV||1)<2){const b=S.courses.find(c=>c.id==='bourges'
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const C=()=>S.courses.find(c=>c.id===S.cid)||S.courses[0];
 const T=()=>C().tees[S.tee]||C().tees[0];
+const CE=()=>{const c=C(),t=T();return (t.par&&t.par.length===c.par.length)||(t.si&&t.si.length===c.si.length)?Object.assign({},c,{par:t.par&&t.par.length===c.par.length?t.par:c.par,si:t.si&&t.si.length===c.si.length?t.si:c.si}):c};
 const isScr=()=>S.mode==='scr';
-function hcp(){const c=C(),t=T(),par=c.par.reduce((a,b)=>a+b,0),sl=S.sex==='H'?t.sh:t.sd,ss=S.sex==='H'?t.rh:t.rd;if(isScr()){const v=Math.round(+S.teamHcp||0);return{raw:v,v,sl,ss,par,scr:true}}return Object.assign(playing(+S.index||0,sl,ss,par),{sl,ss,par})}
+function hcp(){const c=CE(),t=T(),par=c.par.reduce((a,b)=>a+b,0),sl=S.sex==='H'?t.sh:t.sd,ss=S.sex==='H'?t.rh:t.rd;if(isScr()){const v=Math.round(+S.teamHcp||0);return{raw:v,v,sl,ss,par,scr:true}}return Object.assign(playing(+S.index||0,sl,ss,par),{sl,ss,par})}
 
 function render(flash){
-  const c=C(),t=T(),n=c.par.length,P=hcp().v;
+  const c=CE(),t=T(),n=c.par.length,P=hcp().v;
   if(S.scores.length!==n)S.scores=Array(n).fill(null).map((_,i)=>S.scores[i]??null);
   const next=S.scores.findIndex(v=>v==null);
   let brut=0,parP=0,cr=0,st=0,pl=0;
@@ -397,7 +398,7 @@ function doUndo(){if(!hist.length){fb('Rien à annuler.',true);return}S.scores=h
 
 // paper card view
 function renderPaper(){
-  const c=C(),t=T(),n=c.par.length,h=hcp(),P=h.v,half=n>9?Math.ceil(n/2):n;
+  const c=CE(),t=T(),n=c.par.length,h=hcp(),P=h.v,half=n>9?Math.ceil(n/2):n;
   const sum=(a,b,f)=>{let s=0,k=0;for(let i=a;i<b;i++){const v=f(i);if(v!=null){s+=v;k++}}return k?s:''};
   const sc=i=>S.scores[i];
   const pts=i=>sc(i)==null?null:Math.max(0,2+c.par[i]+recv(c.si[i],P,n)-sc(i));
@@ -432,7 +433,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pp').classList.
 // share the card as an image
 let h2c=null,prevUrl=null;
 const loadH2C=()=>h2c||(h2c=new Promise((ok,ko)=>{if(window.html2canvas)return ok(window.html2canvas);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>window.html2canvas?ok(window.html2canvas):ko(new Error('lib'));sc.onerror=()=>{h2c=null;ko(new Error('lib'))};document.head.appendChild(sc)}));
-function summary(){const c=C(),t=T(),n=c.par.length,P=hcp().v,half=n>9?Math.ceil(n/2):n;let b=0,ne=0,st=0,a=0,r=0,k=0;
+function summary(){const c=CE(),t=T(),n=c.par.length,P=hcp().v,half=n>9?Math.ceil(n/2):n;let b=0,ne=0,st=0,a=0,r=0,k=0;
   for(let i=0;i<n;i++){const v=S.scores[i];if(v==null)continue;k++;const g=recv(c.si[i],P,n);b+=v;ne+=v-g;st+=Math.max(0,2+c.par[i]+g-v);if(i<half)a+=v;else r+=v}
   const d=new Date().toLocaleDateString('fr-FR');
   return c.name+' – repères '+t.n+' – '+d+(isScr()?' – scramble':'')+'\n'+(k?'Brut '+b+(n>9?' ('+a+' / '+r+')':'')+' · Net '+ne+' · Stableford '+st+' pts'+(k<n?' ('+k+' trous)':''):'Carte vierge')}
@@ -465,7 +466,7 @@ $('#prevX').onclick=()=>$('#prev').classList.remove('open');
 // dialog
 let cur=-1;
 $('#pad').innerHTML=Array.from({length:15},(_,i)=>'<button type="button" data-v="'+(i+1)+'">'+(i+1)+'</button>').join('');
-function openD(i){cur=i;const c=C();$('#dlgT').textContent='Trou '+(i+1)+' · par '+c.par[i];$('#dlg').classList.add('open');$('#pad button').focus()}
+function openD(i){cur=i;const c=CE();$('#dlgT').textContent='Trou '+(i+1)+' · par '+c.par[i];$('#dlg').classList.add('open');$('#pad button').focus()}
 function closeD(){$('#dlg').classList.remove('open');cur=-1}
 $('#card').addEventListener('click',e=>{const b=e.target.closest('.sc');if(b)openD(+b.dataset.h)});
 $('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur<0)return;if(isSample){S.scores=Array(C().par.length).fill(null);isSample=false}hist.push(S.scores.slice());S.scores[cur]=+b.dataset.v;const h=cur;closeD();fb('Trou '+(h+1)+' : '+S.scores[h]+' ✔',false,true);render([h])});
@@ -517,10 +518,11 @@ function renderEd(){
   const half=(a,b)=>'<table><thead><tr><th>Trou</th><th>Par</th><th>Hcp</th></tr></thead><tbody>'+Array.from({length:b-a},(_,k)=>{const i=a+k;return '<tr><td>'+(i+1)+'</td><td><input type="number" inputmode="numeric" min="3" max="6" data-p="'+i+'"'+dis+' value="'+c.par[i]+'" aria-label="Par trou '+(i+1)+'"></td><td><input type="number" inputmode="numeric" min="1" max="'+n+'" data-s="'+i+'"'+dis+' value="'+c.si[i]+'" aria-label="Handicap trou '+(i+1)+'"></td></tr>'}).join('')+'</tbody></table>';
   const tees='<div class="scroll"><table class="tees"><thead><tr><th>Départ</th><th>Slope H</th><th>SSS H</th><th>Slope D</th><th>SSS D</th></tr></thead><tbody>'+c.tees.map((t,i)=>'<tr><td><input class="nm" data-t="'+i+'" data-k="n"'+dis+' value="'+esc(t.n)+'" aria-label="Nom du départ"></td>'+['sh','rh','sd','rd'].map(k=>'<td><input type="number" step="0.1" inputmode="decimal" data-t="'+i+'" data-k="'+k+'"'+dis+' value="'+esc(t[k])+'" aria-label="'+k+'"></td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   const ok=[...c.si].sort((a,b)=>a-b).every((v,i)=>v===i+1);
+  const own=c.tees.filter(t=>(t.par&&t.par.length===n)||(t.si&&t.si.length===n)).map(t=>t.n+' (par '+(t.par||c.par).reduce((a,b)=>a+b,0)+')');
   $('#edBody').innerHTML='<div class="set" style="box-shadow:none;padding:0 0 12px"><div><label for="eName">Nom du parcours</label><input id="eName"'+dis+' value="'+esc(c.name)+'"></div></div>'+
    (c.official?'<p class="note">Parcours officiel de l’association (données ffgolf'+(S.offMaj?', mises à jour le '+esc(new Date(S.offMaj).toLocaleDateString('fr-FR')):'')+'). Il se met à jour automatiquement : pour le modifier, crée une copie.</p>':'')+
    '<div class="holes">'+(n>9?half(0,9)+half(9,n):half(0,n))+'</div>'+(ok?'':'<p class="warn">Les handicaps des trous doivent aller de 1 à '+n+', chacun une fois.</p>')+
-   '<h2 style="font-size:22px;margin:18px 0 8px">Départs</h2>'+tees+
+   '<h2 style="font-size:22px;margin:18px 0 8px">Départs</h2>'+tees+(own.length?'<p class="note">Pars et handicaps propres à : '+esc(own.join(', '))+'. Le tableau ci-dessus montre ceux des autres départs.</p>':'')+
    '<div class="acts">'+(c.official?'<button type="button" id="eDup">Créer une copie modifiable</button>':'<button type="button" id="eTee">Ajouter un départ</button>')+'<button type="button" id="eNew18">Nouveau parcours 18 trous</button><button type="button" id="eNew9">Nouveau parcours 9 trous</button>'+(c.official?'':'<button type="button" id="eDel">Supprimer ce parcours</button>')+'</div>'+
    '<h2 style="font-size:22px;margin:18px 0 8px">Fichier des parcours</h2><div class="acts" style="margin-top:0"><button type="button" id="eCopy">Copier le fichier</button><label class="btnf" style="margin:0"><input type="file" id="eFile" accept=".json,application/json,text/plain" style="min-height:44px"></label></div>'+
    '<p class="note">« Copier » met tous tes parcours au format texte dans le presse-papiers : colle-le dans un fichier .json pour le garder. Pour le recharger, choisis ce fichier ou colle son contenu ci-dessous.</p><textarea id="eTxt" aria-label="Contenu du fichier des parcours" placeholder="Colle ici le contenu du fichier"></textarea><div class="acts"><button type="button" id="eImp">Importer le texte collé</button></div><p class="note" id="eMsg"></p>';
