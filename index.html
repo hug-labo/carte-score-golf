@@ -25,6 +25,9 @@ h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
 h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;letter-spacing:-.01em}
 .meta{font-size:15px;opacity:.9}
+.hb{display:flex;gap:8px;flex-wrap:wrap}
+.hb #newTop{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+button.sure{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}
 .chip{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.3);vertical-align:-1px;margin-right:4px}
 .resbox{background:var(--green);color:#fff;border-radius:12px;padding:14px clamp(12px,2.5vw,20px) 16px;margin-top:18px}
 .resbox h2{margin:0 0 4px;color:#fff}
@@ -195,7 +198,7 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="head"><h1>Ma carte de score</h1><div class="meta" id="meta"></div><button type="button" id="openP">Voir la carte</button></div>
+  <div class="head"><h1>Ma carte de score</h1><div class="meta" id="meta"></div><div class="hb"><button type="button" id="newTop">Nouvelle partie</button><button type="button" id="openP">Voir la carte</button></div></div>
 </div></header>
 
 <section class="setup"><div class="wrap">
@@ -345,7 +348,7 @@ const C=()=>S.courses.find(c=>c.id===S.cid)||S.courses[0];
 const T=()=>C().tees[S.tee]||C().tees[0];
 const CE=()=>{const c=C(),t=T();return (t.par&&t.par.length===c.par.length)||(t.si&&t.si.length===c.si.length)?Object.assign({},c,{par:t.par&&t.par.length===c.par.length?t.par:c.par,si:t.si&&t.si.length===c.si.length?t.si:c.si}):c};
 const isScr=()=>S.mode==='scr';
-const FX=()=>({form:isScr()?(S.formScr==='sf'?'sf':'sp'):(S.form||'sf'),off:S.smax||{3:4,4:4,5:4}});
+const FX=()=>({form:isScr()?(S.formScr==='sp'?'sp':'sf'):(S.form||'sf'),off:S.smax||{3:4,4:4,5:4}});
 const FNAME={sp:'Stroke play',sf:'Stableford',sm:'Score max'};
 const smTxt=()=>{const o=FX().off;return 'par 3 : '+(3+(+o[3]||4))+' · par 4 : '+(4+(+o[4]||4))+' · par 5 : '+(5+(+o[5]||4))};
 const xTxt=()=>{const f=FX().form;return f==='sm'?'compte le score max du trou':f==='sf'?'0 point':'compte double bogey net (balle relevée, non valable en stroke play)'};
@@ -521,7 +524,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
 
 $('#f').addEventListener('submit',e=>{e.preventDefault();apply($('#say').value)});
 $('#undo').onclick=doUndo;
-$('#reset').onclick=()=>{hist.push(S.scores.slice());S.scores=Array(C().par.length).fill(null);isSample=false;fb('Nouvelle partie. Annuler pour revenir en arrière.',false,true);render();$('#say').focus()};
+function newGame(btn){
+  const busy=!isSample&&S.scores.some(v=>v!=null);
+  if(busy&&btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.dataset.lab=btn.textContent;btn.textContent='Confirmer ?';btn.classList.add('sure');
+    clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.dataset.sure='';btn.textContent=btn.dataset.lab;btn.classList.remove('sure')},4000);return}
+  clearTimeout(btn._t);if(btn.dataset.lab)btn.textContent=btn.dataset.lab;btn.dataset.sure='';btn.classList.remove('sure');
+  hist.push(S.scores.slice());S.scores=Array(C().par.length).fill(null);isSample=false;S.setOpen=true;
+  fb('Nouvelle partie : vérifie le parcours et les réglages, puis dicte tes scores.',false,true);render();
+  window.scrollTo({top:0,behavior:'smooth'});$('#say').focus({preventScroll:true});
+}
+$('#reset').onclick=e=>newGame(e.currentTarget);
+$('#newTop').onclick=e=>newGame(e.currentTarget);
 $('#idx').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v)){S.index=v;render()}});
 $('#setD').addEventListener('toggle',()=>{if(S){S.setOpen=$('#setD').open;save()}});
 $('#sH').onclick=()=>{S.sex='H';render()};
