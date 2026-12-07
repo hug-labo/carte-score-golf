@@ -108,6 +108,15 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 .pbar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px max(3vw,12px);background:#2b2b2b;color:#fff}
 .pbar b{font:600 16px Barlow,sans-serif}
 .pbar button{background:#fff;color:#1b1b1b;border-color:#fff}
+.pbar .bt{display:flex;gap:8px}
+.pbar button.sh{background:#2f7d4f;border-color:#2f7d4f;color:#fff}
+.pbar button[disabled]{opacity:.7}
+.prev{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.8);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.prev.open{display:flex}
+.prev img{max-width:100%;max-height:75vh;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.prev p{color:#fff;margin:0;text-align:center;font-size:15px}
+.prev .acts{justify-content:center}
+.prev a.dl{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:#2f7d4f;color:#fff;text-decoration:none;font:600 15px Barlow,sans-serif}
 .sheet{background:#fbfcfe;margin:12px auto 24px;max-width:1180px;width:calc(100% - 16px);padding:clamp(10px,2.5vw,24px);box-shadow:0 2px 10px rgba(0,0,0,.25);font-family:"Open Sans",Barlow,sans-serif}
 .sheet h3{margin:0;text-align:center;font:600 clamp(17px,3.2vw,26px)/1.2 "Open Sans",sans-serif;letter-spacing:.01em}
 .sheet .sub{text-align:center;font-size:clamp(13px,2.2vw,18px);margin:4px 0 10px}
@@ -126,10 +135,10 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 .sheet tr.scr td{height:clamp(44px,7vw,58px);position:relative;font:600 clamp(26px,4.6vw,38px)/1 Caveat,cursive;color:#3a3a3a}
 .sheet tr.scr td.lb{font:600 12px "Open Sans",sans-serif;color:#1b1b1b}
 .sheet .m{display:inline-flex;align-items:center;justify-content:center;width:clamp(21px,4.2vw,38px);height:clamp(21px,4.2vw,38px);font-size:clamp(19px,4vw,34px);line-height:1}
-.sheet .m.eg{background:#f2c230;border-radius:50%;outline:2px solid #b8860b;outline-offset:2px;color:#5a3d00}
+.sheet .m.eg{background:#f2c230;border:2px solid #b8860b;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4px #b8860b;color:#5a3d00}
 .sheet .m.bi{border:2px solid #d0342c;border-radius:50%;color:#d0342c}
 .sheet .m.bo{border:2px solid #2a6db5;color:#2a6db5}
-.sheet .m.db{border:2px solid #17407a;outline:2px solid #17407a;outline-offset:2px;color:#17407a}
+.sheet .m.db{border:2px solid #17407a;box-shadow:0 0 0 2px #fff,0 0 0 4px #17407a;color:#17407a}
 .sheet .lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:#333;align-items:center}
 .sheet .lg span{display:inline-flex;align-items:center;gap:6px}
 .sheet .lg .m{width:20px;height:20px;font:600 13px "Open Sans",sans-serif}
@@ -206,8 +215,14 @@ textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 </div></main>
 
 <div class="pp" id="pp" role="dialog" aria-modal="true" aria-label="Carte de score">
-  <div class="pbar"><b>Carte de score</b><button type="button" id="closeP">Fermer</button></div>
+  <div class="pbar"><b>Carte de score</b><div class="bt"><button type="button" class="sh" id="shareP">Partager l’image</button><button type="button" id="closeP">Fermer</button></div></div>
   <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="prev" id="prev" role="dialog" aria-modal="true" aria-label="Image de la carte">
+  <img id="prevImg" alt="Image de la carte de score">
+  <p id="prevTxt">Appui long sur l’image pour l’enregistrer ou la partager.</p>
+  <div class="acts"><a class="dl" id="prevDl" download="carte-score.png">Télécharger</a><button type="button" id="prevX">Fermer</button></div>
 </div>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box">
@@ -393,6 +408,39 @@ const openP=()=>{renderPaper();$('#pp').classList.add('open');document.body.styl
 const closeP=()=>{$('#pp').classList.remove('open');document.body.style.overflow=''};
 $('#openP').onclick=openP;$('#openP2').onclick=openP;$('#closeP').onclick=closeP;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pp').classList.contains('open'))closeP()});
+
+// share the card as an image
+let h2c=null,prevUrl=null;
+const loadH2C=()=>h2c||(h2c=new Promise((ok,ko)=>{if(window.html2canvas)return ok(window.html2canvas);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>window.html2canvas?ok(window.html2canvas):ko(new Error('lib'));sc.onerror=()=>{h2c=null;ko(new Error('lib'))};document.head.appendChild(sc)}));
+function summary(){const c=C(),t=T(),n=c.par.length,P=hcp().v,half=n>9?Math.ceil(n/2):n;let b=0,ne=0,st=0,a=0,r=0,k=0;
+  for(let i=0;i<n;i++){const v=S.scores[i];if(v==null)continue;k++;const g=recv(c.si[i],P,n);b+=v;ne+=v-g;st+=Math.max(0,2+c.par[i]+g-v);if(i<half)a+=v;else r+=v}
+  const d=new Date().toLocaleDateString('fr-FR');
+  return c.name+' – repères '+t.n+' – '+d+(isScr()?' – scramble':'')+'\n'+(k?'Brut '+b+(n>9?' ('+a+' / '+r+')':'')+' · Net '+ne+' · Stableford '+st+' pts'+(k<n?' ('+k+' trous)':''):'Carte vierge')}
+async function shareCard(){
+  const btn=$('#shareP'),lab=btn.textContent;btn.disabled=true;btn.textContent='Préparation…';
+  try{
+    const H=await loadH2C();
+    try{await document.fonts.ready}catch(e){}
+    const cv=await H($('#sheet'),{scale:2,backgroundColor:'#fbfcfe',windowWidth:1240,logging:false,
+      onclone:d=>{const el=d.getElementById('sheet');el.style.width='1180px';el.style.maxWidth='none';el.style.margin='0';el.style.boxShadow='none';d.querySelectorAll('.scroll').forEach(x=>x.style.overflow='visible')}});
+    const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));
+    if(!blob)throw new Error('img');
+    const name='carte-score-'+C().name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+new Date().toISOString().slice(0,10)+'.png';
+    const file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:'Carte de score',text:summary()});return}
+      catch(e){if(e&&e.name==='AbortError')return}
+    }
+    if(prevUrl)URL.revokeObjectURL(prevUrl);
+    prevUrl=URL.createObjectURL(blob);
+    $('#prevImg').src=prevUrl;$('#prevDl').href=prevUrl;$('#prevDl').download=name;
+    $('#prev').classList.add('open');
+  }catch(e){
+    fb('Impossible de créer l’image ici. Sur la version en ligne (GitHub), le partage fonctionne.',true);closeP();
+  }finally{btn.disabled=false;btn.textContent=lab}
+}
+$('#shareP').onclick=shareCard;
+$('#prevX').onclick=()=>$('#prev').classList.remove('open');
 
 // dialog
 let cur=-1;
